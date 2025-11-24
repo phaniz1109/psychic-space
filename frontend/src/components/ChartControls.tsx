@@ -8,7 +8,7 @@
  * - Strategy selection
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
 interface Strategy {
   id: string;
@@ -30,20 +30,20 @@ interface ChartControlsProps {
 }
 
 const TIMEFRAMES = [
-  { value: '1m', label: '1m' },
-  { value: '5m', label: '5m' },
-  { value: '15m', label: '15m' },
-  { value: '1h', label: '1h' },
-  { value: '4h', label: '4h' },
-  { value: '1d', label: '1d' },
+  { value: "1m", label: "1m" },
+  { value: "5m", label: "5m" },
+  { value: "15m", label: "15m" },
+  { value: "1h", label: "1h" },
+  { value: "4h", label: "4h" },
+  { value: "1d", label: "1d" },
 ];
 
 const DATA_SOURCES = [
-  { value: 'coingecko', label: 'CoinGecko' },
-  { value: 'kraken', label: 'Kraken' },
-  { value: 'coinbase', label: 'Coinbase' },
-  { value: 'binance', label: 'Binance' },
-  { value: 'gemini', label: 'Gemini' },
+  { value: "coingecko", label: "CoinGecko" },
+  { value: "kraken", label: "Kraken" },
+  { value: "coinbase", label: "Coinbase" },
+  { value: "binance", label: "Binance" },
+  { value: "gemini", label: "Gemini" },
 ];
 
 export const ChartControls: React.FC<ChartControlsProps> = ({
@@ -63,10 +63,12 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
   useEffect(() => {
     const loadStrategies = () => {
       try {
-        const savedStrategies = JSON.parse(localStorage.getItem('trading-strategies') || '[]');
+        const savedStrategies = JSON.parse(
+          localStorage.getItem("trading-strategies") || "[]"
+        );
         setStrategies(savedStrategies);
       } catch (err) {
-        console.error('Failed to load strategies:', err);
+        console.error("Failed to load strategies:", err);
         setStrategies([]);
       }
     };
@@ -75,14 +77,14 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
 
     // Listen for storage changes to update when strategies are saved
     const handleStorageChange = () => loadStrategies();
-    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener("storage", handleStorageChange);
 
     // Also listen for custom event when strategies change in same window
-    window.addEventListener('strategies-changed', handleStorageChange);
+    window.addEventListener("strategies-changed", handleStorageChange);
 
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('strategies-changed', handleStorageChange);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("strategies-changed", handleStorageChange);
     };
   }, []);
 
@@ -90,10 +92,10 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
     const strategyId = e.target.value;
     if (!onStrategySelect) return;
 
-    if (strategyId === '') {
+    if (strategyId === "") {
       onStrategySelect(null);
     } else {
-      const strategy = strategies.find(s => s.id === strategyId);
+      const strategy = strategies.find((s) => s.id === strategyId);
       if (strategy) {
         onStrategySelect(strategy);
       }
@@ -109,10 +111,12 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
       <div className="control-group">
         <label>Timeframe:</label>
         <div className="button-group">
-          {TIMEFRAMES.map(tf => (
+          {TIMEFRAMES.map((tf) => (
             <button
               key={tf.value}
-              className={`timeframe-btn ${timeframe === tf.value ? 'active' : ''}`}
+              className={`timeframe-btn ${
+                timeframe === tf.value ? "active" : ""
+              }`}
               onClick={() => onTimeframeChange(tf.value)}
             >
               {tf.label}
@@ -128,7 +132,7 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
           onChange={(e) => onSourceChange(e.target.value)}
           className="source-select"
         >
-          {DATA_SOURCES.map(src => (
+          {DATA_SOURCES.map((src) => (
             <option key={src.value} value={src.value}>
               {src.label}
             </option>
@@ -141,12 +145,12 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
         <div className="control-group">
           <label>Strategy:</label>
           <select
-            value={activeStrategyId || ''}
+            value={activeStrategyId || ""}
             onChange={handleStrategyChange}
             className="strategy-select"
           >
             <option value="">No Strategy</option>
-            {strategies.map(strategy => (
+            {strategies.map((strategy) => (
               <option key={strategy.id} value={strategy.id}>
                 {strategy.name}
               </option>
@@ -157,19 +161,13 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
 
       <div className="control-group indicators">
         {enableAlerts && (
-          <span className="indicator-badge alerts">
-            📍 Resonance Alerts
-          </span>
+          <span className="indicator-badge alerts">📍 Resonance Alerts</span>
         )}
         {enableML && (
-          <span className="indicator-badge ml">
-            🤖 ML Predictions
-          </span>
+          <span className="indicator-badge ml">🤖 ML Predictions</span>
         )}
         {activeStrategyId && (
-          <span className="indicator-badge strategy">
-            ⚡ Strategy Active
-          </span>
+          <span className="indicator-badge strategy">⚡ Strategy Active</span>
         )}
       </div>
     </div>
