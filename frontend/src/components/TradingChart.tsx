@@ -14,7 +14,7 @@
  * - WebSocket subscriptions for live updates
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 import {
   createChart,
   IChartApi,
@@ -22,16 +22,17 @@ import {
   CandlestickData,
   Time,
   MouseEventParams,
-  LineStyle
-} from 'lightweight-charts';
-import { useChartData } from '../hooks/useChartData';
-import { ChartControls } from './ChartControls';
-import { DrawingToolbar } from './DrawingToolbar';
-import { DrawingManager, DrawingType } from '../utils/DrawingManager';
-import { NewsSidebar } from './NewsSidebar';
-import axios from 'axios';
+  LineStyle,
+} from "lightweight-charts";
+import { useChartData } from "../hooks/useChartData";
+import { ChartControls } from "./ChartControls";
+import { DrawingToolbar } from "./DrawingToolbar";
+import { DrawingManager, DrawingType } from "../utils/DrawingManager";
+import { NewsSidebar } from "./NewsSidebar";
+import axios from "axios";
 
-const API_BASE_URL = window.location.protocol + '//' + window.location.hostname + ':8000';
+const API_BASE_URL =
+  window.location.protocol + "//" + window.location.hostname + ":8000";
 
 interface TradingChartProps {
   symbol: string;
@@ -39,7 +40,7 @@ interface TradingChartProps {
   source?: string;
   enableAlerts?: boolean;
   enableML?: boolean;
-  theme?: 'light' | 'dark';
+  theme?: "light" | "dark";
 }
 
 interface ContextMenuState {
@@ -58,7 +59,7 @@ interface IndicatorState {
   macd: boolean;
 }
 
-type DrawingMode = 'horizontal' | 'vertical' | 'trendline' | null;
+type DrawingMode = "horizontal" | "vertical" | "trendline" | null;
 
 // Technical indicator calculation utilities
 const calculateSMA = (data: number[], period: number): number[] => {
@@ -80,23 +81,29 @@ const calculateEMA = (data: number[], period: number): number[] => {
 
   // Calculate rest using EMA formula
   for (let i = period; i < data.length; i++) {
-    const currentEMA = (data[i] - ema[ema.length - 1]) * multiplier + ema[ema.length - 1];
+    const currentEMA =
+      (data[i] - ema[ema.length - 1]) * multiplier + ema[ema.length - 1];
     ema.push(currentEMA);
   }
 
   return ema;
 };
 
-const calculateBollingerBands = (prices: number[], period: number, stdDev: number) => {
+const calculateBollingerBands = (
+  prices: number[],
+  period: number,
+  stdDev: number
+) => {
   const sma = calculateSMA(prices, period);
   const bands = sma.map((avg, i) => {
     const slice = prices.slice(i, i + period);
-    const variance = slice.reduce((sum, price) => sum + Math.pow(price - avg, 2), 0) / period;
+    const variance =
+      slice.reduce((sum, price) => sum + Math.pow(price - avg, 2), 0) / period;
     const sd = Math.sqrt(variance);
     return {
-      upper: avg + (stdDev * sd),
+      upper: avg + stdDev * sd,
       middle: avg,
-      lower: avg - (stdDev * sd)
+      lower: avg - stdDev * sd,
     };
   });
   return bands;
@@ -114,21 +121,29 @@ const calculateRSI = (prices: number[], period: number = 14): number[] => {
   // Calculate RSI
   for (let i = period; i < changes.length; i++) {
     const slice = changes.slice(i - period, i);
-    const gains = slice.filter(c => c > 0).reduce((sum, c) => sum + c, 0) / period;
-    const losses = Math.abs(slice.filter(c => c < 0).reduce((sum, c) => sum + c, 0)) / period;
+    const gains =
+      slice.filter((c) => c > 0).reduce((sum, c) => sum + c, 0) / period;
+    const losses =
+      Math.abs(slice.filter((c) => c < 0).reduce((sum, c) => sum + c, 0)) /
+      period;
 
     if (losses === 0) {
       rsi.push(100);
     } else {
       const rs = gains / losses;
-      rsi.push(100 - (100 / (1 + rs)));
+      rsi.push(100 - 100 / (1 + rs));
     }
   }
 
   return rsi;
 };
 
-const calculateMACD = (prices: number[], fastPeriod: number = 12, slowPeriod: number = 26, signalPeriod: number = 9) => {
+const calculateMACD = (
+  prices: number[],
+  fastPeriod: number = 12,
+  slowPeriod: number = 26,
+  signalPeriod: number = 9
+) => {
   const fastEMA = calculateEMA(prices, fastPeriod);
   const slowEMA = calculateEMA(prices, slowPeriod);
 
@@ -155,30 +170,37 @@ const calculateMACD = (prices: number[], fastPeriod: number = 12, slowPeriod: nu
     macd: macdLine,
     signal: signalLine,
     histogram: histogram,
-    offset: slowPeriod + signalPeriod - 2
+    offset: slowPeriod + signalPeriod - 2,
   };
 };
 
 export const TradingChart: React.FC<TradingChartProps> = ({
   symbol,
-  timeframe = '1h',
-  source = 'coingecko',
+  timeframe = "1h",
+  source = "coingecko",
   enableAlerts = true,
   enableML = false,
-  theme = 'dark'
+  theme = "dark",
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const candlestickSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
-  const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
-  const indicatorSeriesRefs = useRef<Map<string, ISeriesApi<'Line'>>>(new Map());
+  const candlestickSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const indicatorSeriesRefs = useRef<Map<string, ISeriesApi<"Line">>>(
+    new Map()
+  );
   const drawingManagerRef = useRef<DrawingManager | null>(null);
 
   const [currentTimeframe, setCurrentTimeframe] = useState(timeframe);
   const [currentSource, setCurrentSource] = useState(source);
-  const [contextMenu, setContextMenu] = useState<ContextMenuState>({ visible: false, x: 0, y: 0 });
+  const [contextMenu, setContextMenu] = useState<ContextMenuState>({
+    visible: false,
+    x: 0,
+    y: 0,
+  });
   const [drawingMode, setDrawingMode] = useState<DrawingMode>(null);
-  const [activeDrawingTool, setActiveDrawingTool] = useState<DrawingType | null>(null);
+  const [activeDrawingTool, setActiveDrawingTool] =
+    useState<DrawingType | null>(null);
   const [drawingsCount, setDrawingsCount] = useState(0);
   const [indicators, setIndicators] = useState<IndicatorState>({
     sma20: false,
@@ -200,7 +222,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     timeframe: currentTimeframe,
     source: currentSource,
     includeAlerts: enableAlerts,
-    includeML: enableML
+    includeML: enableML,
   });
 
   // Initialize chart
@@ -211,25 +233,28 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       width: chartContainerRef.current.clientWidth,
       height: 600,
       layout: {
-        background: { color: theme === 'dark' ? '#1e222d' : '#ffffff' },
-        textColor: theme === 'dark' ? '#d1d4dc' : '#191919',
+        background: { color: theme === "dark" ? "#1e222d" : "#ffffff" },
+        textColor: theme === "dark" ? "#d1d4dc" : "#191919",
       },
       watermark: {
         visible: true,
         fontSize: 64,
-        horzAlign: 'center',
-        vertAlign: 'center',
-        color: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-        text: 'MarketForge Pro',
+        horzAlign: "center",
+        vertAlign: "center",
+        color:
+          theme === "dark"
+            ? "rgba(255, 255, 255, 0.05)"
+            : "rgba(0, 0, 0, 0.05)",
+        text: "TradingView-Pro",
       },
       grid: {
         vertLines: {
-          color: theme === 'dark' ? '#2b2b43' : '#e1e1e1',
+          color: theme === "dark" ? "#2b2b43" : "#e1e1e1",
           style: 2, // LineStyle.Dashed
           visible: true,
         },
         horzLines: {
-          color: theme === 'dark' ? '#363C4E' : '#e1e1e1',
+          color: theme === "dark" ? "#363C4E" : "#e1e1e1",
           style: 0, // LineStyle.Solid
           visible: true,
         },
@@ -238,23 +263,23 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         mode: 1, // Normal crosshair
         vertLine: {
           width: 1,
-          color: theme === 'dark' ? '#758696' : '#9598A1',
+          color: theme === "dark" ? "#758696" : "#9598A1",
           style: 2, // LineStyle.Dashed
-          labelBackgroundColor: theme === 'dark' ? '#2b2b43' : '#e1e1e1',
+          labelBackgroundColor: theme === "dark" ? "#2b2b43" : "#e1e1e1",
         },
         horzLine: {
           width: 1,
-          color: theme === 'dark' ? '#758696' : '#9598A1',
+          color: theme === "dark" ? "#758696" : "#9598A1",
           style: 2, // LineStyle.Dashed
-          labelBackgroundColor: theme === 'dark' ? '#2b2b43' : '#e1e1e1',
+          labelBackgroundColor: theme === "dark" ? "#2b2b43" : "#e1e1e1",
         },
       },
       rightPriceScale: {
-        borderColor: theme === 'dark' ? '#2b2b43' : '#e1e1e1',
+        borderColor: theme === "dark" ? "#2b2b43" : "#e1e1e1",
         autoScale: true,
       },
       timeScale: {
-        borderColor: theme === 'dark' ? '#2b2b43' : '#e1e1e1',
+        borderColor: theme === "dark" ? "#2b2b43" : "#e1e1e1",
         timeVisible: true,
         secondsVisible: false,
       },
@@ -262,11 +287,11 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
     // Create candlestick series
     const candlestickSeries = chart.addCandlestickSeries({
-      upColor: '#26a69a',
-      downColor: '#ef5350',
+      upColor: "#26a69a",
+      downColor: "#ef5350",
       borderVisible: false,
-      wickUpColor: '#26a69a',
-      wickDownColor: '#ef5350',
+      wickUpColor: "#26a69a",
+      wickDownColor: "#ef5350",
     });
 
     chartRef.current = chart;
@@ -289,10 +314,10 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       }
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
       chart.remove();
     };
   }, [theme]);
@@ -315,7 +340,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     const chart = chartRef.current;
 
     // Set candlestick data
-    const formattedCandles: CandlestickData[] = data.candles.map(candle => ({
+    const formattedCandles: CandlestickData[] = data.candles.map((candle) => ({
       time: candle.time as Time,
       open: candle.open,
       high: candle.high,
@@ -329,13 +354,13 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     if (indicators.volume && data.candles.length > 0) {
       if (!volumeSeriesRef.current) {
         volumeSeriesRef.current = chart.addHistogramSeries({
-          color: '#26a69a',
+          color: "#26a69a",
           priceFormat: {
-            type: 'volume',
+            type: "volume",
           },
-          priceScaleId: 'volume',
+          priceScaleId: "volume",
         });
-        chart.priceScale('volume').applyOptions({
+        chart.priceScale("volume").applyOptions({
           scaleMargins: {
             top: 0.8,
             bottom: 0,
@@ -343,10 +368,10 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         });
       }
 
-      const volumeData = data.candles.map(candle => ({
+      const volumeData = data.candles.map((candle) => ({
         time: candle.time as Time,
         value: candle.volume,
-        color: candle.close >= candle.open ? '#26a69a80' : '#ef535080',
+        color: candle.close >= candle.open ? "#26a69a80" : "#ef535080",
       }));
 
       volumeSeriesRef.current.setData(volumeData);
@@ -356,55 +381,61 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     }
 
     // Calculate and add technical indicators
-    const closePrices = data.candles.map(c => c.close);
+    const closePrices = data.candles.map((c) => c.close);
 
     // Clear existing indicators
-    indicatorSeriesRefs.current.forEach(series => chart.removeSeries(series));
+    indicatorSeriesRefs.current.forEach((series) => chart.removeSeries(series));
     indicatorSeriesRefs.current.clear();
 
     // SMA 20
     if (indicators.sma20 && closePrices.length >= 20) {
       const sma20 = calculateSMA(closePrices, 20);
       const sma20Series = chart.addLineSeries({
-        color: '#2196F3',
+        color: "#2196F3",
         lineWidth: 2,
-        title: 'SMA 20',
+        title: "SMA 20",
       });
-      sma20Series.setData(sma20.map((value, i) => ({
-        time: data.candles[i + 19].time as Time,
-        value
-      })));
-      indicatorSeriesRefs.current.set('sma20', sma20Series);
+      sma20Series.setData(
+        sma20.map((value, i) => ({
+          time: data.candles[i + 19].time as Time,
+          value,
+        }))
+      );
+      indicatorSeriesRefs.current.set("sma20", sma20Series);
     }
 
     // SMA 50
     if (indicators.sma50 && closePrices.length >= 50) {
       const sma50 = calculateSMA(closePrices, 50);
       const sma50Series = chart.addLineSeries({
-        color: '#FF9800',
+        color: "#FF9800",
         lineWidth: 2,
-        title: 'SMA 50',
+        title: "SMA 50",
       });
-      sma50Series.setData(sma50.map((value, i) => ({
-        time: data.candles[i + 49].time as Time,
-        value
-      })));
-      indicatorSeriesRefs.current.set('sma50', sma50Series);
+      sma50Series.setData(
+        sma50.map((value, i) => ({
+          time: data.candles[i + 49].time as Time,
+          value,
+        }))
+      );
+      indicatorSeriesRefs.current.set("sma50", sma50Series);
     }
 
     // EMA 20
     if (indicators.ema20 && closePrices.length >= 20) {
       const ema20 = calculateEMA(closePrices, 20);
       const ema20Series = chart.addLineSeries({
-        color: '#9C27B0',
+        color: "#9C27B0",
         lineWidth: 2,
-        title: 'EMA 20',
+        title: "EMA 20",
       });
-      ema20Series.setData(ema20.map((value, i) => ({
-        time: data.candles[i + 19].time as Time,
-        value
-      })));
-      indicatorSeriesRefs.current.set('ema20', ema20Series);
+      ema20Series.setData(
+        ema20.map((value, i) => ({
+          time: data.candles[i + 19].time as Time,
+          value,
+        }))
+      );
+      indicatorSeriesRefs.current.set("ema20", ema20Series);
     }
 
     // Bollinger Bands
@@ -412,81 +443,89 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       const bands = calculateBollingerBands(closePrices, 20, 2);
 
       const upperBandSeries = chart.addLineSeries({
-        color: '#f23645',
+        color: "#f23645",
         lineWidth: 1,
-        title: 'BB Upper',
+        title: "BB Upper",
       });
-      upperBandSeries.setData(bands.map((band, i) => ({
-        time: data.candles[i + 19].time as Time,
-        value: band.upper
-      })));
-      indicatorSeriesRefs.current.set('bbUpper', upperBandSeries);
+      upperBandSeries.setData(
+        bands.map((band, i) => ({
+          time: data.candles[i + 19].time as Time,
+          value: band.upper,
+        }))
+      );
+      indicatorSeriesRefs.current.set("bbUpper", upperBandSeries);
 
       const middleBandSeries = chart.addLineSeries({
-        color: '#888888',
+        color: "#888888",
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
-        title: 'BB Middle',
+        title: "BB Middle",
       });
-      middleBandSeries.setData(bands.map((band, i) => ({
-        time: data.candles[i + 19].time as Time,
-        value: band.middle
-      })));
-      indicatorSeriesRefs.current.set('bbMiddle', middleBandSeries);
+      middleBandSeries.setData(
+        bands.map((band, i) => ({
+          time: data.candles[i + 19].time as Time,
+          value: band.middle,
+        }))
+      );
+      indicatorSeriesRefs.current.set("bbMiddle", middleBandSeries);
 
       const lowerBandSeries = chart.addLineSeries({
-        color: '#089981',
+        color: "#089981",
         lineWidth: 1,
-        title: 'BB Lower',
+        title: "BB Lower",
       });
-      lowerBandSeries.setData(bands.map((band, i) => ({
-        time: data.candles[i + 19].time as Time,
-        value: band.lower
-      })));
-      indicatorSeriesRefs.current.set('bbLower', lowerBandSeries);
+      lowerBandSeries.setData(
+        bands.map((band, i) => ({
+          time: data.candles[i + 19].time as Time,
+          value: band.lower,
+        }))
+      );
+      indicatorSeriesRefs.current.set("bbLower", lowerBandSeries);
     }
 
     // RSI Indicator
     if (indicators.rsi && closePrices.length >= 14) {
       const rsiValues = calculateRSI(closePrices, 14);
       const rsiSeries = chart.addLineSeries({
-        color: '#9C27B0',
+        color: "#9C27B0",
         lineWidth: 2,
-        title: 'RSI',
-        priceScaleId: 'rsi',
+        title: "RSI",
+        priceScaleId: "rsi",
       });
 
       // Configure RSI price scale (0-100 range)
-      chart.priceScale('rsi').applyOptions({
+      chart.priceScale("rsi").applyOptions({
         scaleMargins: {
           top: 0.85,
           bottom: 0,
         },
       });
 
-      rsiSeries.setData(rsiValues.map((value, i) => ({
-        time: data.candles[i + 14].time as Time,
-        value
-      })));
-      indicatorSeriesRefs.current.set('rsi', rsiSeries);
+      rsiSeries.setData(
+        rsiValues.map((value, i) => ({
+          time: data.candles[i + 14].time as Time,
+          value,
+        }))
+      );
+      indicatorSeriesRefs.current.set("rsi", rsiSeries);
 
       // Add RSI overbought/oversold lines
       rsiSeries.createPriceLine({
         price: 70,
-        color: '#ef5350',
+        color: "#ef5350",
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: false,
-        title: 'Overbought',
+        title: "Overbought",
       });
 
       rsiSeries.createPriceLine({
         price: 30,
-        color: '#26a69a',
+        color: "#26a69a",
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: false,
-        title: 'Oversold',
+        title: "Oversold",
       });
     }
 
@@ -500,20 +539,20 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
       // Validate we have enough candles
       if (startIndex + macdData.histogram.length > data.candles.length) {
-        console.warn('Not enough candles for MACD display');
+        console.warn("Not enough candles for MACD display");
         return;
       }
 
       // MACD Line
       const macdLineSeries = chart.addLineSeries({
-        color: '#2196F3',
+        color: "#2196F3",
         lineWidth: 2,
-        title: 'MACD',
-        priceScaleId: 'macd',
+        title: "MACD",
+        priceScaleId: "macd",
       });
 
       // Configure MACD price scale
-      chart.priceScale('macd').applyOptions({
+      chart.priceScale("macd").applyOptions({
         scaleMargins: {
           top: 0.92,
           bottom: 0,
@@ -527,20 +566,20 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           if (candleIndex >= data.candles.length) return null;
           return {
             time: data.candles[candleIndex].time as Time,
-            value
+            value,
           };
         })
         .filter((item): item is { time: Time; value: number } => item !== null);
 
       macdLineSeries.setData(macdLineData);
-      indicatorSeriesRefs.current.set('macd', macdLineSeries);
+      indicatorSeriesRefs.current.set("macd", macdLineSeries);
 
       // Signal Line
       const signalLineSeries = chart.addLineSeries({
-        color: '#FF9800',
+        color: "#FF9800",
         lineWidth: 2,
-        title: 'Signal',
-        priceScaleId: 'macd',
+        title: "Signal",
+        priceScaleId: "macd",
       });
 
       const signalLineData = macdData.signal
@@ -549,21 +588,21 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           if (candleIndex >= data.candles.length) return null;
           return {
             time: data.candles[candleIndex].time as Time,
-            value
+            value,
           };
         })
         .filter((item): item is { time: Time; value: number } => item !== null);
 
       signalLineSeries.setData(signalLineData);
-      indicatorSeriesRefs.current.set('macd_signal', signalLineSeries);
+      indicatorSeriesRefs.current.set("macd_signal", signalLineSeries);
 
       // Histogram
       const histogramSeries = chart.addHistogramSeries({
-        color: '#26a69a',
+        color: "#26a69a",
         priceFormat: {
-          type: 'price',
+          type: "price",
         },
-        priceScaleId: 'macd',
+        priceScaleId: "macd",
       });
 
       const histogramData = macdData.histogram
@@ -573,10 +612,13 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           return {
             time: data.candles[candleIndex].time as Time,
             value,
-            color: value >= 0 ? '#26a69a80' : '#ef535080',
+            color: value >= 0 ? "#26a69a80" : "#ef535080",
           };
         })
-        .filter((item): item is { time: Time; value: number; color: string } => item !== null);
+        .filter(
+          (item): item is { time: Time; value: number; color: string } =>
+            item !== null
+        );
 
       histogramSeries.setData(histogramData);
       // Note: histogram is a different series type, stored separately
@@ -589,15 +631,24 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
       // Add Resonance alerts
       if (data.markers && data.markers.length > 0) {
-        data.markers.forEach(marker => {
-          const timeValue = typeof marker.time === 'number' ? marker.time : (marker.time as any).valueOf();
+        data.markers.forEach((marker) => {
+          const timeValue =
+            typeof marker.time === "number"
+              ? marker.time
+              : (marker.time as any).valueOf();
           resonanceTimestamps.add(timeValue);
 
           allMarkers.push({
             time: marker.time as Time,
-            position: (marker.position === 'aboveBar' ? 'aboveBar' : 'belowBar') as 'aboveBar' | 'belowBar',
+            position: (marker.position === "aboveBar"
+              ? "aboveBar"
+              : "belowBar") as "aboveBar" | "belowBar",
             color: marker.color,
-            shape: marker.shape as 'circle' | 'square' | 'arrowUp' | 'arrowDown',
+            shape: marker.shape as
+              | "circle"
+              | "square"
+              | "arrowUp"
+              | "arrowDown",
             text: marker.text,
           });
         });
@@ -605,22 +656,30 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
       // Add strategy signals with smart positioning to avoid overlap
       if (strategySignals && strategySignals.length > 0) {
-        strategySignals.forEach(signal => {
-          const timeValue = typeof signal.time === 'number' ? signal.time : (signal.time as any).valueOf();
+        strategySignals.forEach((signal) => {
+          const timeValue =
+            typeof signal.time === "number"
+              ? signal.time
+              : (signal.time as any).valueOf();
           const hasResonanceSignal = resonanceTimestamps.has(timeValue);
 
           // If there's a Resonance signal at the same time, invert the position
-          let position = signal.position === 'aboveBar' ? 'aboveBar' : 'belowBar';
+          let position =
+            signal.position === "aboveBar" ? "aboveBar" : "belowBar";
           if (hasResonanceSignal) {
             // Invert position to avoid overlap
-            position = position === 'aboveBar' ? 'belowBar' : 'aboveBar';
+            position = position === "aboveBar" ? "belowBar" : "aboveBar";
           }
 
           allMarkers.push({
             time: signal.time as Time,
-            position: position as 'aboveBar' | 'belowBar',
+            position: position as "aboveBar" | "belowBar",
             color: signal.color,
-            shape: signal.shape as 'circle' | 'square' | 'arrowUp' | 'arrowDown',
+            shape: signal.shape as
+              | "circle"
+              | "square"
+              | "arrowUp"
+              | "arrowDown",
             text: signal.text,
           });
         });
@@ -629,8 +688,14 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       if (allMarkers.length > 0) {
         // Sort markers by time in ascending order (required by TradingView)
         allMarkers.sort((a, b) => {
-          const timeA = typeof a.time === 'number' ? a.time : (a.time as any).valueOf() as number;
-          const timeB = typeof b.time === 'number' ? b.time : (b.time as any).valueOf() as number;
+          const timeA =
+            typeof a.time === "number"
+              ? a.time
+              : ((a.time as any).valueOf() as number);
+          const timeB =
+            typeof b.time === "number"
+              ? b.time
+              : ((b.time as any).valueOf() as number);
           return timeA - timeB;
         });
         candlestickSeriesRef.current.setMarkers(allMarkers);
@@ -643,48 +708,54 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       const mlPred = data.indicators.ml_prediction as any;
       if (mlPred) {
         const mlSeries = chart.addLineSeries({
-          color: mlPred.color || '#ff9800',
+          color: mlPred.color || "#ff9800",
           lineWidth: mlPred.lineWidth || 2,
           lineStyle: LineStyle.Dashed,
-          title: mlPred.title || 'ML Prediction',
+          title: mlPred.title || "ML Prediction",
         });
-        mlSeries.setData(mlPred.data.map((d: { time: number; value: number }) => ({
-          time: d.time as Time,
-          value: d.value
-        })));
-        indicatorSeriesRefs.current.set('ml_prediction', mlSeries);
+        mlSeries.setData(
+          mlPred.data.map((d: { time: number; value: number }) => ({
+            time: d.time as Time,
+            value: d.value,
+          }))
+        );
+        indicatorSeriesRefs.current.set("ml_prediction", mlSeries);
       }
 
       // Upper confidence band
       const upperConf = data.indicators.confidence_upper as any;
       if (upperConf) {
         const upperConfSeries = chart.addLineSeries({
-          color: upperConf.color || '#ff980060',
+          color: upperConf.color || "#ff980060",
           lineWidth: upperConf.lineWidth || 1,
           lineStyle: LineStyle.Dotted,
-          title: upperConf.title || 'Upper Confidence',
+          title: upperConf.title || "Upper Confidence",
         });
-        upperConfSeries.setData(upperConf.data.map((d: { time: number; value: number }) => ({
-          time: d.time as Time,
-          value: d.value
-        })));
-        indicatorSeriesRefs.current.set('confidence_upper', upperConfSeries);
+        upperConfSeries.setData(
+          upperConf.data.map((d: { time: number; value: number }) => ({
+            time: d.time as Time,
+            value: d.value,
+          }))
+        );
+        indicatorSeriesRefs.current.set("confidence_upper", upperConfSeries);
       }
 
       // Lower confidence band
       const lowerConf = data.indicators.confidence_lower as any;
       if (lowerConf) {
         const lowerConfSeries = chart.addLineSeries({
-          color: lowerConf.color || '#ff980060',
+          color: lowerConf.color || "#ff980060",
           lineWidth: lowerConf.lineWidth || 1,
           lineStyle: LineStyle.Dotted,
-          title: lowerConf.title || 'Lower Confidence',
+          title: lowerConf.title || "Lower Confidence",
         });
-        lowerConfSeries.setData(lowerConf.data.map((d: { time: number; value: number }) => ({
-          time: d.time as Time,
-          value: d.value
-        })));
-        indicatorSeriesRefs.current.set('confidence_lower', lowerConfSeries);
+        lowerConfSeries.setData(
+          lowerConf.data.map((d: { time: number; value: number }) => ({
+            time: d.time as Time,
+            value: d.value,
+          }))
+        );
+        indicatorSeriesRefs.current.set("confidence_lower", lowerConfSeries);
       }
     }
 
@@ -699,7 +770,12 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
   // Handle chart click for drawing tools
   useEffect(() => {
-    if (!chartRef.current || !candlestickSeriesRef.current || !drawingManagerRef.current) return;
+    if (
+      !chartRef.current ||
+      !candlestickSeriesRef.current ||
+      !drawingManagerRef.current
+    )
+      return;
 
     const handleClick = (param: MouseEventParams) => {
       if (!activeDrawingTool || !param.time) return;
@@ -717,25 +793,33 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       if (!price && param.point && candlestickSeriesRef.current) {
         const coordinate = param.point.y;
         if (coordinate !== undefined) {
-          const coordinatePrice = candlestickSeriesRef.current.coordinateToPrice(coordinate);
+          const coordinatePrice =
+            candlestickSeriesRef.current.coordinateToPrice(coordinate);
           price = coordinatePrice !== null ? coordinatePrice : undefined;
         }
       }
 
       if (!price || !drawingManagerRef.current) {
-        console.warn('Drawing tool: Could not determine price from click', { param, price });
+        console.warn("Drawing tool: Could not determine price from click", {
+          param,
+          price,
+        });
         return;
       }
 
       const point = { time: param.time, price };
 
-      console.log('Drawing tool click:', { tool: activeDrawingTool, point });
+      console.log("Drawing tool click:", { tool: activeDrawingTool, point });
 
       // Special handling for text annotations
-      if (activeDrawingTool === 'text') {
-        const text = prompt('Enter annotation text:');
+      if (activeDrawingTool === "text") {
+        const text = prompt("Enter annotation text:");
         if (text) {
-          drawingManagerRef.current.startDrawing(activeDrawingTool, point, text);
+          drawingManagerRef.current.startDrawing(
+            activeDrawingTool,
+            point,
+            text
+          );
           drawingManagerRef.current.addPoint(point); // Complete immediately
           setActiveDrawingTool(null);
           setDrawingsCount(drawingManagerRef.current.getAllDrawings().length);
@@ -787,16 +871,16 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
   useEffect(() => {
     if (contextMenu.visible) {
-      document.addEventListener('click', closeContextMenu);
-      return () => document.removeEventListener('click', closeContextMenu);
+      document.addEventListener("click", closeContextMenu);
+      return () => document.removeEventListener("click", closeContextMenu);
     }
   }, [contextMenu.visible]);
 
   // Handle indicator toggle
   const toggleIndicator = (indicator: keyof IndicatorState) => {
-    setIndicators(prev => ({
+    setIndicators((prev) => ({
       ...prev,
-      [indicator]: !prev[indicator]
+      [indicator]: !prev[indicator],
     }));
   };
 
@@ -829,9 +913,9 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     if (!drawingManagerRef.current) return;
 
     const json = drawingManagerRef.current.exportDrawings();
-    const blob = new Blob([json], { type: 'application/json' });
+    const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `drawings-${symbol}-${new Date().toISOString()}.json`;
     link.click();
@@ -869,7 +953,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         {
           strategy_code: strategy.code,
           symbol,
-          timeframe: currentTimeframe
+          timeframe: currentTimeframe,
         },
         { timeout: 30000 }
       );
@@ -877,7 +961,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       setActiveStrategy(strategy);
       setStrategySignals(response.data.signals || []);
     } catch (err: any) {
-      console.error('Strategy execution failed:', err);
+      console.error("Strategy execution failed:", err);
       setActiveStrategy(null);
       setStrategySignals([]);
     }
@@ -893,35 +977,50 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     if (!chartRef.current) return;
 
     const canvas = chartRef.current.takeScreenshot();
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.download = `chart-${symbol}-${new Date().toISOString()}.png`;
     link.href = canvas.toDataURL();
     link.click();
   };
 
   // Time range controls
-  const setTimeRange = (range: '1D' | '1W' | '1M' | '3M' | '1Y' | 'ALL') => {
+  const setTimeRange = (range: "1D" | "1W" | "1M" | "3M" | "1Y" | "ALL") => {
     if (!chartRef.current) return;
 
     const timeScale = chartRef.current.timeScale();
 
     switch (range) {
-      case '1D':
-        timeScale.setVisibleLogicalRange({ from: data!.candles.length - 24, to: data!.candles.length });
+      case "1D":
+        timeScale.setVisibleLogicalRange({
+          from: data!.candles.length - 24,
+          to: data!.candles.length,
+        });
         break;
-      case '1W':
-        timeScale.setVisibleLogicalRange({ from: data!.candles.length - 168, to: data!.candles.length });
+      case "1W":
+        timeScale.setVisibleLogicalRange({
+          from: data!.candles.length - 168,
+          to: data!.candles.length,
+        });
         break;
-      case '1M':
-        timeScale.setVisibleLogicalRange({ from: data!.candles.length - 720, to: data!.candles.length });
+      case "1M":
+        timeScale.setVisibleLogicalRange({
+          from: data!.candles.length - 720,
+          to: data!.candles.length,
+        });
         break;
-      case '3M':
-        timeScale.setVisibleLogicalRange({ from: data!.candles.length - 2160, to: data!.candles.length });
+      case "3M":
+        timeScale.setVisibleLogicalRange({
+          from: data!.candles.length - 2160,
+          to: data!.candles.length,
+        });
         break;
-      case '1Y':
-        timeScale.setVisibleLogicalRange({ from: data!.candles.length - 8760, to: data!.candles.length });
+      case "1Y":
+        timeScale.setVisibleLogicalRange({
+          from: data!.candles.length - 8760,
+          to: data!.candles.length,
+        });
         break;
-      case 'ALL':
+      case "ALL":
         timeScale.fitContent();
         break;
     }
@@ -938,24 +1037,31 @@ export const TradingChart: React.FC<TradingChartProps> = ({
   }
 
   return (
-    <div className="trading-chart-container" style={{
-      position: isFullscreen ? 'fixed' : 'relative',
-      top: isFullscreen ? 0 : 'auto',
-      left: isFullscreen ? 0 : 'auto',
-      right: isFullscreen ? 0 : 'auto',
-      bottom: isFullscreen ? 0 : 'auto',
-      zIndex: isFullscreen ? 9999 : 'auto',
-      background: theme === 'dark' ? '#1e222d' : '#ffffff',
-      minHeight: '100vh'
-    }}>
+    <div
+      className="trading-chart-container"
+      style={{
+        position: isFullscreen ? "fixed" : "relative",
+        top: isFullscreen ? 0 : "auto",
+        left: isFullscreen ? 0 : "auto",
+        right: isFullscreen ? 0 : "auto",
+        bottom: isFullscreen ? 0 : "auto",
+        zIndex: isFullscreen ? 9999 : "auto",
+        background: theme === "dark" ? "#1e222d" : "#ffffff",
+        minHeight: "100vh",
+      }}
+    >
       {/* News Sidebar - hidden in fullscreen */}
-      {!isFullscreen && <NewsSidebar theme={theme} onToggle={setNewsSidebarOpen} />}
+      {!isFullscreen && (
+        <NewsSidebar theme={theme} onToggle={setNewsSidebarOpen} />
+      )}
 
       {/* Main content area - adjusts margin based on sidebar state */}
-      <div style={{
-        marginLeft: isFullscreen ? '0' : (newsSidebarOpen ? '320px' : '0'),
-        transition: 'margin-left 0.3s ease'
-      }}>
+      <div
+        style={{
+          marginLeft: isFullscreen ? "0" : newsSidebarOpen ? "320px" : "0",
+          transition: "margin-left 0.3s ease",
+        }}
+      >
         {/* Controls - hidden in fullscreen */}
         {!isFullscreen && (
           <ChartControls
@@ -971,493 +1077,786 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           />
         )}
 
-      {/* Drawing Toolbar - hidden in fullscreen */}
-      {!isFullscreen && (
-        <DrawingToolbar
-          activeDrawing={activeDrawingTool}
-          onSelectTool={handleSelectDrawingTool}
-          onClearAll={clearAllDrawings}
-          onExport={handleExportDrawings}
-          onImport={handleImportDrawings}
-          drawingsCount={drawingsCount}
-          theme={theme}
-        />
-      )}
+        {/* Drawing Toolbar - hidden in fullscreen */}
+        {!isFullscreen && (
+          <DrawingToolbar
+            activeDrawing={activeDrawingTool}
+            onSelectTool={handleSelectDrawingTool}
+            onClearAll={clearAllDrawings}
+            onExport={handleExportDrawings}
+            onImport={handleImportDrawings}
+            drawingsCount={drawingsCount}
+            theme={theme}
+          />
+        )}
 
-      {/* Indicator toggles - hidden in fullscreen */}
-      {!isFullscreen && (
-        <div className="indicator-panel" style={{
-        padding: '10px',
-        background: theme === 'dark' ? '#1e222d' : '#f5f5f5',
-        borderBottom: '1px solid #2b2b43',
-        display: 'flex',
-        gap: '10px',
-        flexWrap: 'wrap'
-      }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.volume}
-            onChange={() => toggleIndicator('volume')}
-          />
-          Volume
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.sma20}
-            onChange={() => toggleIndicator('sma20')}
-          />
-          SMA 20
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.sma50}
-            onChange={() => toggleIndicator('sma50')}
-          />
-          SMA 50
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.ema20}
-            onChange={() => toggleIndicator('ema20')}
-          />
-          EMA 20
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.bollingerBands}
-            onChange={() => toggleIndicator('bollingerBands')}
-          />
-          Bollinger Bands
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.rsi}
-            onChange={() => toggleIndicator('rsi')}
-          />
-          RSI
-        </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>
-          <input
-            type="checkbox"
-            checked={indicators.macd}
-            onChange={() => toggleIndicator('macd')}
-          />
-          MACD
-        </label>
-      </div>
-      )}
-
-      {/* Time Range and Tools Panel - hidden in fullscreen */}
-      {!isFullscreen && (
-        <div style={{
-        padding: '10px',
-        background: theme === 'dark' ? '#1e222d' : '#f5f5f5',
-        borderBottom: '1px solid #2b2b43',
-        display: 'flex',
-        gap: '10px',
-        alignItems: 'center',
-        flexWrap: 'wrap'
-      }}>
-        <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919', fontSize: '13px', fontWeight: 'bold' }}>
-          Time Range:
-        </span>
-        {(['1D', '1W', '1M', '3M', '1Y', 'ALL'] as const).map(range => (
-          <button
-            key={range}
-            onClick={() => setTimeRange(range)}
+        {/* Indicator toggles - hidden in fullscreen */}
+        {!isFullscreen && (
+          <div
+            className="indicator-panel"
             style={{
-              padding: '4px 12px',
-              background: theme === 'dark' ? '#2b2b43' : '#e1e1e1',
-              border: 'none',
-              borderRadius: '4px',
-              color: theme === 'dark' ? '#d1d4dc' : '#191919',
-              cursor: 'pointer',
-              fontSize: '12px',
-              fontWeight: 'bold'
+              padding: "10px",
+              background: theme === "dark" ? "#1e222d" : "#f5f5f5",
+              borderBottom: "1px solid #2b2b43",
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = theme === 'dark' ? '#363C4E' : '#d0d0d0'}
-            onMouseLeave={(e) => e.currentTarget.style.background = theme === 'dark' ? '#2b2b43' : '#e1e1e1'}
           >
-            {range}
-          </button>
-        ))}
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.volume}
+                onChange={() => toggleIndicator("volume")}
+              />
+              Volume
+            </label>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.sma20}
+                onChange={() => toggleIndicator("sma20")}
+              />
+              SMA 20
+            </label>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.sma50}
+                onChange={() => toggleIndicator("sma50")}
+              />
+              SMA 50
+            </label>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.ema20}
+                onChange={() => toggleIndicator("ema20")}
+              />
+              EMA 20
+            </label>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.bollingerBands}
+                onChange={() => toggleIndicator("bollingerBands")}
+              />
+              Bollinger Bands
+            </label>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.rsi}
+                onChange={() => toggleIndicator("rsi")}
+              />
+              RSI
+            </label>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.macd}
+                onChange={() => toggleIndicator("macd")}
+              />
+              MACD
+            </label>
+          </div>
+        )}
 
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button
-            onClick={exportScreenshot}
+        {/* Time Range and Tools Panel - hidden in fullscreen */}
+        {!isFullscreen && (
+          <div
             style={{
-              padding: '6px 16px',
-              background: theme === 'dark' ? '#2196F3' : '#1976D2',
-              border: 'none',
-              borderRadius: '4px',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '13px',
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
+              padding: "10px",
+              background: theme === "dark" ? "#1e222d" : "#f5f5f5",
+              borderBottom: "1px solid #2b2b43",
+              display: "flex",
+              gap: "10px",
+              alignItems: "center",
+              flexWrap: "wrap",
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = theme === 'dark' ? '#1976D2' : '#1565C0'}
-            onMouseLeave={(e) => e.currentTarget.style.background = theme === 'dark' ? '#2196F3' : '#1976D2'}
           >
-            📸 Export Chart
-          </button>
+            <span
+              style={{
+                color: theme === "dark" ? "#d1d4dc" : "#191919",
+                fontSize: "13px",
+                fontWeight: "bold",
+              }}
+            >
+              Time Range:
+            </span>
+            {(["1D", "1W", "1M", "3M", "1Y", "ALL"] as const).map((range) => (
+              <button
+                key={range}
+                onClick={() => setTimeRange(range)}
+                style={{
+                  padding: "4px 12px",
+                  background: theme === "dark" ? "#2b2b43" : "#e1e1e1",
+                  border: "none",
+                  borderRadius: "4px",
+                  color: theme === "dark" ? "#d1d4dc" : "#191919",
+                  cursor: "pointer",
+                  fontSize: "12px",
+                  fontWeight: "bold",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background =
+                    theme === "dark" ? "#363C4E" : "#d0d0d0")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background =
+                    theme === "dark" ? "#2b2b43" : "#e1e1e1")
+                }
+              >
+                {range}
+              </button>
+            ))}
 
-          {/* Strategy Legend - inline with controls */}
-          {activeStrategy && strategySignals.length > 0 && (
-            <div style={{
-              background: theme === 'dark' ? '#2b2b43' : '#ffffff',
-              border: `1px solid ${theme === 'dark' ? '#363a45' : '#e1e1e1'}`,
-              borderRadius: '6px',
-              padding: '8px 12px',
-              fontSize: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-            }}>
-              <span style={{
-                fontWeight: 'bold',
-                color: theme === 'dark' ? '#d1d4dc' : '#191919'
-              }}>
-                ⚡ {activeStrategy.name}
-              </span>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ color: '#00ff00', fontSize: '14px' }}>▲</span>
-                  <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919', fontSize: '11px' }}>Buy</span>
+            <div
+              style={{
+                marginLeft: "auto",
+                display: "flex",
+                gap: "10px",
+                alignItems: "center",
+              }}
+            >
+              <button
+                onClick={exportScreenshot}
+                style={{
+                  padding: "6px 16px",
+                  background: theme === "dark" ? "#2196F3" : "#1976D2",
+                  border: "none",
+                  borderRadius: "4px",
+                  color: "white",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                  fontWeight: "bold",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background =
+                    theme === "dark" ? "#1976D2" : "#1565C0")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background =
+                    theme === "dark" ? "#2196F3" : "#1976D2")
+                }
+              >
+                📸 Export Chart
+              </button>
+
+              {/* Strategy Legend - inline with controls */}
+              {activeStrategy && strategySignals.length > 0 && (
+                <div
+                  style={{
+                    background: theme === "dark" ? "#2b2b43" : "#ffffff",
+                    border: `1px solid ${
+                      theme === "dark" ? "#363a45" : "#e1e1e1"
+                    }`,
+                    borderRadius: "6px",
+                    padding: "8px 12px",
+                    fontSize: "12px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: "bold",
+                      color: theme === "dark" ? "#d1d4dc" : "#191919",
+                    }}
+                  >
+                    ⚡ {activeStrategy.name}
+                  </span>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "10px",
+                      alignItems: "center",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <span style={{ color: "#00ff00", fontSize: "14px" }}>
+                        ▲
+                      </span>
+                      <span
+                        style={{
+                          color: theme === "dark" ? "#d1d4dc" : "#191919",
+                          fontSize: "11px",
+                        }}
+                      >
+                        Buy
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <span style={{ color: "#ff0000", fontSize: "14px" }}>
+                        ▼
+                      </span>
+                      <span
+                        style={{
+                          color: theme === "dark" ? "#d1d4dc" : "#191919",
+                          fontSize: "11px",
+                        }}
+                      >
+                        Sell
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ color: '#ff0000', fontSize: '14px' }}>▼</span>
-                  <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919', fontSize: '11px' }}>Sell</span>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div style={{ position: "relative" }}>
+          {/* Fullscreen Toggle Button */}
+          <button
+            onClick={toggleFullscreen}
+            style={{
+              position: "absolute",
+              top: "10px",
+              right: "10px",
+              zIndex: 1001,
+              padding: "10px 16px",
+              background: theme === "dark" ? "#2b2b43" : "#ffffff",
+              border: `1px solid ${theme === "dark" ? "#363a45" : "#e1e1e1"}`,
+              borderRadius: "6px",
+              color: theme === "dark" ? "#d1d4dc" : "#191919",
+              cursor: "pointer",
+              fontSize: "14px",
+              fontWeight: "bold",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+              transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background =
+                theme === "dark" ? "#363a45" : "#f5f5f5";
+              e.currentTarget.style.transform = "scale(1.05)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background =
+                theme === "dark" ? "#2b2b43" : "#ffffff";
+              e.currentTarget.style.transform = "scale(1)";
+            }}
+          >
+            {isFullscreen ? "⊗" : "⛶"}{" "}
+            {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+          </button>
+
+          <div
+            ref={chartContainerRef}
+            className="chart-canvas"
+            onContextMenu={handleContextMenu}
+          />
+
+          {/* Alert Markers Legend - Resonance.ai */}
+          {enableAlerts && data?.markers && data.markers.length > 0 && (
+            <div
+              style={{
+                position: "absolute",
+                top: "20px",
+                left: "20px",
+                background: theme === "dark" ? "#1e222d" : "#f5f5f5",
+                border: `1px solid ${theme === "dark" ? "#2b2b43" : "#e1e1e1"}`,
+                borderRadius: "6px",
+                padding: "12px",
+                zIndex: 1000,
+                fontSize: "13px",
+                minWidth: "180px",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: "bold",
+                  marginBottom: "8px",
+                  color: theme === "dark" ? "#d1d4dc" : "#191919",
+                  borderBottom: `1px solid ${
+                    theme === "dark" ? "#2b2b43" : "#e1e1e1"
+                  }`,
+                  paddingBottom: "6px",
+                }}
+              >
+                Alert Signals
+              </div>
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <span style={{ color: "#00ff00", fontSize: "16px" }}>⬆️</span>
+                  <span
+                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                  >
+                    Breakout
+                  </span>
+                </div>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <span style={{ color: "#ff0000", fontSize: "16px" }}>⬇️</span>
+                  <span
+                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                  >
+                    Breakdown
+                  </span>
+                </div>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <span
+                    style={{
+                      display: "inline-block",
+                      width: "12px",
+                      height: "12px",
+                      borderRadius: "50%",
+                      background: "#00aaff",
+                    }}
+                  ></span>
+                  <span
+                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                  >
+                    Support
+                  </span>
+                </div>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <span
+                    style={{
+                      display: "inline-block",
+                      width: "12px",
+                      height: "12px",
+                      borderRadius: "50%",
+                      background: "#ff00aa",
+                    }}
+                  ></span>
+                  <span
+                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                  >
+                    Resistance
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Strategy Signals Legend - positioned below Resonance legend */}
+          {activeStrategy && strategySignals.length > 0 && (
+            <div
+              style={{
+                position: "absolute",
+                top:
+                  enableAlerts && data?.markers && data.markers.length > 0
+                    ? "240px"
+                    : "20px",
+                left: "20px",
+                background: theme === "dark" ? "#1e222d" : "#f5f5f5",
+                border: `1px solid ${theme === "dark" ? "#2b2b43" : "#e1e1e1"}`,
+                borderRadius: "6px",
+                padding: "12px",
+                zIndex: 1000,
+                fontSize: "13px",
+                minWidth: "180px",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: "bold",
+                  marginBottom: "8px",
+                  color: theme === "dark" ? "#d1d4dc" : "#191919",
+                  borderBottom: `1px solid ${
+                    theme === "dark" ? "#2b2b43" : "#e1e1e1"
+                  }`,
+                  paddingBottom: "6px",
+                }}
+              >
+                Strategy: {activeStrategy.name}
+              </div>
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+              >
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <span style={{ color: "#00ff00", fontSize: "16px" }}>▲</span>
+                  <span
+                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                  >
+                    Buy Signal
+                  </span>
+                </div>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  <span style={{ color: "#ff0000", fontSize: "16px" }}>▼</span>
+                  <span
+                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                  >
+                    Sell Signal
+                  </span>
+                </div>
+                <div
+                  style={{
+                    marginTop: "4px",
+                    paddingTop: "6px",
+                    borderTop: `1px solid ${
+                      theme === "dark" ? "#2b2b43" : "#e1e1e1"
+                    }`,
+                    fontSize: "11px",
+                    color: "#888",
+                  }}
+                >
+                  {strategySignals.length} signal
+                  {strategySignals.length !== 1 ? "s" : ""}
                 </div>
               </div>
             </div>
           )}
         </div>
-      </div>
-      )}
 
-
-      <div style={{ position: 'relative' }}>
-        {/* Fullscreen Toggle Button */}
-        <button
-          onClick={toggleFullscreen}
-          style={{
-            position: 'absolute',
-            top: '10px',
-            right: '10px',
-            zIndex: 1001,
-            padding: '10px 16px',
-            background: theme === 'dark' ? '#2b2b43' : '#ffffff',
-            border: `1px solid ${theme === 'dark' ? '#363a45' : '#e1e1e1'}`,
-            borderRadius: '6px',
-            color: theme === 'dark' ? '#d1d4dc' : '#191919',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: 'bold',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-            transition: 'all 0.2s'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = theme === 'dark' ? '#363a45' : '#f5f5f5';
-            e.currentTarget.style.transform = 'scale(1.05)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = theme === 'dark' ? '#2b2b43' : '#ffffff';
-            e.currentTarget.style.transform = 'scale(1)';
-          }}
-        >
-          {isFullscreen ? '⊗' : '⛶'} {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-        </button>
-
-        <div
-          ref={chartContainerRef}
-          className="chart-canvas"
-          onContextMenu={handleContextMenu}
-        />
-
-        {/* Alert Markers Legend - Resonance.ai */}
-        {enableAlerts && data?.markers && data.markers.length > 0 && (
-          <div style={{
-            position: 'absolute',
-            top: '20px',
-            left: '20px',
-            background: theme === 'dark' ? '#1e222d' : '#f5f5f5',
-            border: `1px solid ${theme === 'dark' ? '#2b2b43' : '#e1e1e1'}`,
-            borderRadius: '6px',
-            padding: '12px',
-            zIndex: 1000,
-            fontSize: '13px',
-            minWidth: '180px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              marginBottom: '8px',
-              color: theme === 'dark' ? '#d1d4dc' : '#191919',
-              borderBottom: `1px solid ${theme === 'dark' ? '#2b2b43' : '#e1e1e1'}`,
-              paddingBottom: '6px'
-            }}>
-              Alert Signals
+        {/* Right-click context menu */}
+        {contextMenu.visible && (
+          <div
+            className="context-menu"
+            style={{
+              position: "fixed",
+              left: `${contextMenu.x}px`,
+              top: `${contextMenu.y}px`,
+              background: "#1e222d",
+              border: "1px solid #2b2b43",
+              borderRadius: "4px",
+              padding: "4px 0",
+              zIndex: 1000,
+              boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+              minWidth: "200px",
+            }}
+          >
+            <div
+              style={{ padding: "4px 0", borderBottom: "1px solid #2b2b43" }}
+            >
+              <div
+                style={{
+                  padding: "4px 16px",
+                  color: "#888",
+                  fontSize: "12px",
+                  fontWeight: "bold",
+                }}
+              >
+                DRAWING TOOLS
+              </div>
+              <div
+                onClick={() => handleDrawingTool("horizontal")}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                  background:
+                    drawingMode === "horizontal" ? "#2b2b43" : "transparent",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background =
+                    drawingMode === "horizontal" ? "#2b2b43" : "transparent")
+                }
+              >
+                📏 Add Horizontal Line
+              </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ color: '#00ff00', fontSize: '16px' }}>⬆️</span>
-                <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>Breakout</span>
+
+            <div
+              style={{ padding: "4px 0", borderBottom: "1px solid #2b2b43" }}
+            >
+              <div
+                style={{
+                  padding: "4px 16px",
+                  color: "#888",
+                  fontSize: "12px",
+                  fontWeight: "bold",
+                }}
+              >
+                INDICATORS
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ color: '#ff0000', fontSize: '16px' }}>⬇️</span>
-                <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>Breakdown</span>
+              <div
+                onClick={() => {
+                  toggleIndicator("sma20");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.sma20 ? "✓" : "○"} SMA 20
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{
-                  display: 'inline-block',
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  background: '#00aaff'
-                }}></span>
-                <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>Support</span>
+              <div
+                onClick={() => {
+                  toggleIndicator("sma50");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.sma50 ? "✓" : "○"} SMA 50
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{
-                  display: 'inline-block',
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  background: '#ff00aa'
-                }}></span>
-                <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>Resistance</span>
+              <div
+                onClick={() => {
+                  toggleIndicator("ema20");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.ema20 ? "✓" : "○"} EMA 20
+              </div>
+              <div
+                onClick={() => {
+                  toggleIndicator("bollingerBands");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.bollingerBands ? "✓" : "○"} Bollinger Bands
+              </div>
+              <div
+                onClick={() => {
+                  toggleIndicator("volume");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.volume ? "✓" : "○"} Volume
+              </div>
+              <div
+                onClick={() => {
+                  toggleIndicator("rsi");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.rsi ? "✓" : "○"} RSI
+              </div>
+              <div
+                onClick={() => {
+                  toggleIndicator("macd");
+                  closeContextMenu();
+                }}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#d1d4dc",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                {indicators.macd ? "✓" : "○"} MACD
+              </div>
+            </div>
+
+            <div style={{ padding: "4px 0" }}>
+              <div
+                onClick={clearAllDrawings}
+                style={{
+                  padding: "8px 16px",
+                  cursor: "pointer",
+                  color: "#ef5350",
+                  fontSize: "13px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = "#2b2b43")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+              >
+                🗑️ Clear All Drawings
               </div>
             </div>
           </div>
         )}
 
-        {/* Strategy Signals Legend - positioned below Resonance legend */}
-        {activeStrategy && strategySignals.length > 0 && (
-          <div style={{
-            position: 'absolute',
-            top: enableAlerts && data?.markers && data.markers.length > 0 ? '240px' : '20px',
-            left: '20px',
-            background: theme === 'dark' ? '#1e222d' : '#f5f5f5',
-            border: `1px solid ${theme === 'dark' ? '#2b2b43' : '#e1e1e1'}`,
-            borderRadius: '6px',
-            padding: '12px',
-            zIndex: 1000,
-            fontSize: '13px',
-            minWidth: '180px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              marginBottom: '8px',
-              color: theme === 'dark' ? '#d1d4dc' : '#191919',
-              borderBottom: `1px solid ${theme === 'dark' ? '#2b2b43' : '#e1e1e1'}`,
-              paddingBottom: '6px'
-            }}>
-              Strategy: {activeStrategy.name}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ color: '#00ff00', fontSize: '16px' }}>▲</span>
-                <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>Buy Signal</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ color: '#ff0000', fontSize: '16px' }}>▼</span>
-                <span style={{ color: theme === 'dark' ? '#d1d4dc' : '#191919' }}>Sell Signal</span>
-              </div>
-              <div style={{
-                marginTop: '4px',
-                paddingTop: '6px',
-                borderTop: `1px solid ${theme === 'dark' ? '#2b2b43' : '#e1e1e1'}`,
-                fontSize: '11px',
-                color: '#888'
-              }}>
-                {strategySignals.length} signal{strategySignals.length !== 1 ? 's' : ''}
-              </div>
-            </div>
+        {isLoading && (
+          <div className="chart-loading-overlay">
+            <div className="spinner">Loading chart data...</div>
           </div>
         )}
-      </div>
 
-      {/* Right-click context menu */}
-      {contextMenu.visible && (
-        <div
-          className="context-menu"
-          style={{
-            position: 'fixed',
-            left: `${contextMenu.x}px`,
-            top: `${contextMenu.y}px`,
-            background: '#1e222d',
-            border: '1px solid #2b2b43',
-            borderRadius: '4px',
-            padding: '4px 0',
-            zIndex: 1000,
-            boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-            minWidth: '200px'
-          }}
-        >
-          <div style={{ padding: '4px 0', borderBottom: '1px solid #2b2b43' }}>
-            <div style={{ padding: '4px 16px', color: '#888', fontSize: '12px', fontWeight: 'bold' }}>
-              DRAWING TOOLS
-            </div>
-            <div
-              onClick={() => handleDrawingTool('horizontal')}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px',
-                background: drawingMode === 'horizontal' ? '#2b2b43' : 'transparent'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = drawingMode === 'horizontal' ? '#2b2b43' : 'transparent'}
-            >
-              📏 Add Horizontal Line
-            </div>
+        {/* Mock Data Warning Banner */}
+        {(data as any)?._isMock && (
+          <div
+            style={{
+              position: "absolute",
+              top: "10px",
+              right: "10px",
+              background: "rgba(255, 152, 0, 0.9)",
+              color: "#fff",
+              padding: "8px 16px",
+              borderRadius: "6px",
+              fontSize: "13px",
+              fontWeight: "500",
+              zIndex: 1001,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            <span>⚠️</span>
+            <span>Using Mock Data (Backend Unavailable)</span>
           </div>
+        )}
 
-          <div style={{ padding: '4px 0', borderBottom: '1px solid #2b2b43' }}>
-            <div style={{ padding: '4px 16px', color: '#888', fontSize: '12px', fontWeight: 'bold' }}>
-              INDICATORS
-            </div>
-            <div
-              onClick={() => { toggleIndicator('sma20'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.sma20 ? '✓' : '○'} SMA 20
-            </div>
-            <div
-              onClick={() => { toggleIndicator('sma50'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.sma50 ? '✓' : '○'} SMA 50
-            </div>
-            <div
-              onClick={() => { toggleIndicator('ema20'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.ema20 ? '✓' : '○'} EMA 20
-            </div>
-            <div
-              onClick={() => { toggleIndicator('bollingerBands'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.bollingerBands ? '✓' : '○'} Bollinger Bands
-            </div>
-            <div
-              onClick={() => { toggleIndicator('volume'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.volume ? '✓' : '○'} Volume
-            </div>
-            <div
-              onClick={() => { toggleIndicator('rsi'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.rsi ? '✓' : '○'} RSI
-            </div>
-            <div
-              onClick={() => { toggleIndicator('macd'); closeContextMenu(); }}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#d1d4dc',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              {indicators.macd ? '✓' : '○'} MACD
-            </div>
-          </div>
-
-          <div style={{ padding: '4px 0' }}>
-            <div
-              onClick={clearAllDrawings}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                color: '#ef5350',
-                fontSize: '13px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#2b2b43'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-            >
-              🗑️ Clear All Drawings
-            </div>
-          </div>
+        <div className="chart-info">
+          <span className="data-source">
+            Source: {data?.source || currentSource}
+          </span>
+          {data?.candles && (
+            <span className="candle-count">{data.candles.length} candles</span>
+          )}
+          {drawingsCount > 0 && (
+            <span className="drawings-count">
+              {drawingsCount} drawing{drawingsCount > 1 ? "s" : ""}
+            </span>
+          )}
         </div>
-      )}
-
-      {isLoading && (
-        <div className="chart-loading-overlay">
-          <div className="spinner">Loading chart data...</div>
-        </div>
-      )}
-
-      <div className="chart-info">
-        <span className="data-source">Source: {data?.source || currentSource}</span>
-        {data?.candles && (
-          <span className="candle-count">{data.candles.length} candles</span>
-        )}
-        {drawingsCount > 0 && (
-          <span className="drawings-count">{drawingsCount} drawing{drawingsCount > 1 ? 's' : ''}</span>
-        )}
-      </div>
       </div>
     </div>
   );
