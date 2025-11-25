@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from typing import Any, Dict, List, Optional
 import builtins as _builtins
 
@@ -14,6 +14,10 @@ class Order:
     direction: str  # 'long' or 'short'
     qty: float
     price: Optional[float] = None
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert Order to dictionary for JSON serialization"""
+        return asdict(self)
 
 
 class Strategy:
@@ -98,6 +102,32 @@ def execute_translated_code(code_str: str, df: pd.DataFrame) -> Dict[str, Any]:
         talib = None
 
     from .plotting import plot
+    
+    # Create color object for Pine Script color constants
+    class Color:
+        """Pine Script color constants"""
+        def __init__(self, value: str):
+            self.value = value
+        
+        def __getattr__(self, name: str):
+            # Map common color names to matplotlib colors
+            color_map = {
+                'blue': '#1E88E5',
+                'red': '#D32F2F',
+                'green': '#388E3C',
+                'yellow': '#FBC02D',
+                'orange': '#F57C00',
+                'purple': '#7B1FA2',
+                'black': '#000000',
+                'white': '#FFFFFF',
+                'gray': '#757575',
+                'grey': '#757575',
+            }
+            if name.lower() in color_map:
+                return Color(color_map[name.lower()])
+            raise AttributeError(f"Color '{name}' not found")
+    
+    color = Color('#1E88E5')  # Default blue
 
     exec_globals.update({
         'np': np,
@@ -105,15 +135,18 @@ def execute_translated_code(code_str: str, df: pd.DataFrame) -> Dict[str, Any]:
         'talib': talib,
         'Strategy': Strategy,
         'plot': plot,
+        'color': color,
     })
     # Execute code to define the TranslatedStrategy class
     exec(code_str, exec_globals, exec_locals)
-    # Class may land in globals or locals depending on exec
     StrategyClass = exec_locals.get('TranslatedStrategy') or exec_globals.get('TranslatedStrategy')
     if StrategyClass is None:
         raise RuntimeError('Translated code did not define TranslatedStrategy')
     instance = StrategyClass(df)
-    return instance.run()
+    
+    result = instance.run()
+    
+    return result
 
 
 

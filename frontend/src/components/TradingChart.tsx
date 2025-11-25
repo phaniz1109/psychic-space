@@ -333,7 +333,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
             width: newWidth,
           });
         }
-      }, 350); // Slightly longer than transition duration (300ms)
+      }, 250); // Slightly longer than transition duration (300ms)
 
       return () => clearTimeout(timeoutId);
     }
@@ -1302,6 +1302,10 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         <div
           className={`relative ${
             !newsSidebarOpen && !isFullscreen ? "w-full" : ""
+          } ${
+            isFullscreen
+              ? "flex items-center justify-center h-screen w-screen"
+              : ""
           }`}
         >
           {/* Fullscreen Toggle Button */}
@@ -1321,6 +1325,10 @@ export const TradingChart: React.FC<TradingChartProps> = ({
             ref={chartContainerRef}
             className={`chart-canvas ${
               !newsSidebarOpen && !isFullscreen ? "w-full" : ""
+            } ${
+              isFullscreen
+                ? "flex items-center justify-center h-screen w-screen"
+                : ""
             }`}
             onContextMenu={handleContextMenu}
           />

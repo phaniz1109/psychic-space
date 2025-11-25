@@ -8,8 +8,8 @@ from .mapper import replace_builtins, replace_math, replace_logicals, parse_inpu
 def _translate_line(line: str, pine_lineno: int | None = None) -> List[str]:
     code: List[str] = []
     s = line.strip()
-    prefix = f"# pine_line:{pine_lineno} " if pine_lineno is not None else ""
-
+    # prefix = f"# pine_line:{pine_lineno} " if pine_lineno is not None else ""
+    prefix = ""
     # Inputs: x = input.int(14)
     assign_m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(input\.(?:int|float|bool|string))\s*\((.*)\)\s*$", s)
     if assign_m:
@@ -85,8 +85,18 @@ def _translate_line(line: str, pine_lineno: int | None = None) -> List[str]:
                 fast = args[1] if len(args) > 1 else "12"
                 slow = args[2] if len(args) > 2 else "26"
                 signal = args[3] if len(args) > 3 else "9"
+                # Convert numpy arrays to pandas Series with same index as df
                 code.append(
-                    f"{prefix}{var}_macd, {var}_signal, {var}_hist = talib.MACD(({source}).values, fastperiod=int({fast}), slowperiod=int({slow}), signalperiod=int({signal}))"
+                    f"{prefix}_tmp_macd, _tmp_signal, _tmp_hist = talib.MACD(({source}).values, fastperiod=int({fast}), slowperiod=int({slow}), signalperiod=int({signal}))"
+                )
+                code.append(
+                    f"{prefix}{var}_macd = pd.Series(_tmp_macd, index=df.index)"
+                )
+                code.append(
+                    f"{prefix}{var}_signal = pd.Series(_tmp_signal, index=df.index)"
+                )
+                code.append(
+                    f"{prefix}{var}_hist = pd.Series(_tmp_hist, index=df.index)"
                 )
                 return code
 
@@ -97,12 +107,13 @@ def _translate_line(line: str, pine_lineno: int | None = None) -> List[str]:
             args = [a.strip() for a in m.group(2).split(',')]
             source = replace_builtins(args[0])
             length = args[1] if len(args) > 1 else "14"
+            # Convert numpy array result back to pandas Series with same index as df
             if func == "rsi":
-                code.append(f"{prefix}{var} = talib.RSI(({source}).values, timeperiod=int({length}))")
+                code.append(f"{prefix}{var} = pd.Series(talib.RSI(({source}).values, timeperiod=int({length})), index=df.index)")
             elif func == "sma":
-                code.append(f"{prefix}{var} = talib.SMA(({source}).values, timeperiod=int({length}))")
+                code.append(f"{prefix}{var} = pd.Series(talib.SMA(({source}).values, timeperiod=int({length})), index=df.index)")
             elif func == "ema":
-                code.append(f"{prefix}{var} = talib.EMA(({source}).values, timeperiod=int({length}))")
+                code.append(f"{prefix}{var} = pd.Series(talib.EMA(({source}).values, timeperiod=int({length})), index=df.index)")
             return code
 
         # generic expression mapping

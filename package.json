@@ -15,7 +15,7 @@
     "lint": "eslint . --ext ts,tsx",
     "install:all": "npm install && cd backend && pip install -r requirements.txt",
     "setup:tradingview": "git submodule add https://github.com/tradingview/lightweight-charts.git frontend/src/tradingview/lightweight-charts",
-    "setup:resonance": "git submodule add https://github.com/resonance-ai/scanner-v13.git backend/resonance",
+    "setup:resonance": "git submodule add https://github.com/metteyyaX/resonance.ai-scannerv13.git backend/resonance",
     "start:backend": "cd backend && uvicorn api.main:app --reload --port 8000",
     "start:frontend": "vite --port 3000",
     "package:win": "npm run build && electron-builder --win --publish never",

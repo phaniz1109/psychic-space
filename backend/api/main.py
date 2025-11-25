@@ -140,7 +140,10 @@ app.include_router(pinescript_router, prefix="/api/pinescript", tags=["pinescrip
 # Conditionally include broker endpoints
 if settings.ENABLE_BROKERS:
     app.include_router(broker_router, prefix="/api/broker", tags=["broker"])
-
+if settings.ENABLE_RESONANCE:
+    app.state.resonance = ResonanceBridge()
+    set_resonance_instance(app.state.resonance)
+    logger.info("Resonance.ai bridge connected")
 
 @app.get("/", tags=["System"])
 async def root():

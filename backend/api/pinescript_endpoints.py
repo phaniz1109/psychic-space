@@ -57,6 +57,7 @@ class ExecutionResponse(BaseModel):
     positions: Optional[List[Dict[str, Any]]] = None
     indicators: Optional[Dict[str, List[float]]] = None
     error: Optional[str] = None
+    debug: Optional[Dict[str, Any]] = None  # Debug information for step-by-step tracking
 
 
 @router.post("/translate", response_model=TranslationResponse)
@@ -103,36 +104,59 @@ async def execute_pinescript(request: PineScriptExecuteRequest):
         # 1. Translate Pine Script to Python
         python_code = translate(request.code)
 
-        # 2. Fetch historical data (integrate with existing chart_data)
+        # 2. Fetch historical data
         from .chart_data import get_chart_data
 
         chart_data = await get_chart_data(
             symbol=request.symbol,
             timeframe=request.timeframe,
+            limit=request.limit,
             source="coingecko",
             include_alerts=False,
             include_ml=False
         )
 
         # 3. Convert to DataFrame
-        df = pd.DataFrame(chart_data["candles"])
+        candles_list = chart_data.candles
+        
+        if candles_list and isinstance(candles_list[0], dict):
+            df = pd.DataFrame(candles_list)
+        else:
+            # Convert Pydantic models to dicts
+            df = pd.DataFrame([
+                candle.model_dump() if hasattr(candle, 'model_dump')  # Pydantic v2
+                else candle.dict() if hasattr(candle, 'dict')  # Pydantic v1
+                else candle 
+                for candle in candles_list
+            ])
+        # Ensure time column exists and convert to datetime
+        if "time" not in df.columns:
+            raise ValueError("Missing required 'time' column in candles data")
+        
         df["datetime"] = pd.to_datetime(df["time"], unit="s")
         df = df.set_index("datetime")
-
-        # Ensure OHLCV columns exist
+        # Ensure OHLCV columns exist and are numeric
         required_cols = ["open", "high", "low", "close", "volume"]
         for col in required_cols:
             if col not in df.columns:
                 raise ValueError(f"Missing required column: {col}")
-
+            # Convert to numeric, handling any string values
+            df[col] = pd.to_numeric(df[col], errors='coerce')
         # 4. Execute translated code
         result = execute_translated_code(python_code, df)
 
         # 5. Format response
+        # Convert positions dict to list format
+        positions_dict = result.get("positions", {})
+        positions_list = [
+            {"id": pos_id, "size": size} 
+            for pos_id, size in positions_dict.items()
+        ] if isinstance(positions_dict, dict) else positions_dict
+
         return ExecutionResponse(
             success=True,
             orders=result.get("orders", []),
-            positions=result.get("positions", []),
+            positions=positions_list,
             indicators=result.get("indicators", {})
         )
 

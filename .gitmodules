@@ -5,5 +5,5 @@
 
 [submodule "backend/resonance"]
 	path = backend/resonance
-	url = https://github.com/resonance-ai/scanner-v13.git
+	url = https://github.com/metteyyaX/resonance.ai-scannerv13.git
 	branch = main

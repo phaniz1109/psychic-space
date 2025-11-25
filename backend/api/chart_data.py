@@ -65,7 +65,7 @@ def _normalize_symbol_for_resonance(symbol: str) -> str:
 async def get_chart_data(
     symbol: str,
     timeframe: str = Query("1h", description="Timeframe (1m, 5m, 15m, 1h, 4h, 1d)"),
-    limit: int = Query(500, ge=1, le=5000),
+    limit: int = Query(500, ge=1, le=5000) if hasattr(Query, '__call__') else 500,
     source: str = Query("coingecko", description="Data source (coingecko or broker name)"),
     include_alerts: bool = Query(True, description="Include Resonance.ai alerts"),
     include_ml: bool = Query(False, description="Include ML predictions")
