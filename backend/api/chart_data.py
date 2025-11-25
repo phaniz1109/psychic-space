@@ -8,9 +8,22 @@ from typing import Optional, List
 from datetime import datetime
 
 from .config import settings
-from ..models.market_data import ChartDataResponse, OHLCVCandle
-from ..bridges.resonance_bridge import ResonanceBridge, get_resonance_bridge
-from ..bridges.tradingview_bridge import TradingViewBridge
+
+# Import models and bridges - try different import strategies
+try:
+    from backend.models.market_data import ChartDataResponse, OHLCVCandle
+    from backend.bridges.resonance_bridge import ResonanceBridge, get_resonance_bridge
+    from backend.bridges.tradingview_bridge import TradingViewBridge
+except ImportError:
+    try:
+        from models.market_data import ChartDataResponse, OHLCVCandle
+        from bridges.resonance_bridge import ResonanceBridge, get_resonance_bridge
+        from bridges.tradingview_bridge import TradingViewBridge
+    except ImportError:
+        # Relative import fallback
+        from ..models.market_data import ChartDataResponse, OHLCVCandle
+        from ..bridges.resonance_bridge import ResonanceBridge, get_resonance_bridge
+        from ..bridges.tradingview_bridge import TradingViewBridge
 
 router = APIRouter()
 

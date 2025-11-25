@@ -4,8 +4,8 @@
  * Toolbar for chart drawing tools with icon buttons
  */
 
-import React, { useState } from 'react';
-import { DrawingType } from '../utils/DrawingManager';
+import React, { useState } from "react";
+import { DrawingType } from "../utils/DrawingManager";
 
 interface DrawingToolbarProps {
   activeDrawing: DrawingType | null;
@@ -14,7 +14,7 @@ interface DrawingToolbarProps {
   onExport: () => void;
   onImport: () => void;
   drawingsCount: number;
-  theme?: 'light' | 'dark';
+  theme?: "light" | "dark";
 }
 
 interface Tool {
@@ -25,19 +25,24 @@ interface Tool {
 }
 
 const DRAWING_TOOLS: Tool[] = [
-  { type: 'horizontal-line', icon: '━', label: 'Horizontal Line', shortcut: 'H' },
-  { type: 'vertical-line', icon: '┃', label: 'Vertical Line', shortcut: 'V' },
-  { type: 'trendline', icon: '╱', label: 'Trendline', shortcut: 'T' },
-  { type: 'fibonacci', icon: 'φ', label: 'Fibonacci', shortcut: 'F' },
-  { type: 'rectangle', icon: '▭', label: 'Rectangle', shortcut: 'R' },
-  { type: 'arrow-up', icon: '↑', label: 'Arrow Up' },
-  { type: 'arrow-down', icon: '↓', label: 'Arrow Down' },
-  { type: 'text', icon: 'T', label: 'Text', shortcut: 'A' },
-  { type: 'measure', icon: '📏', label: 'Measure', shortcut: 'M' },
+  {
+    type: "horizontal-line",
+    icon: "━",
+    label: "Horizontal Line",
+    shortcut: "H",
+  },
+  { type: "vertical-line", icon: "┃", label: "Vertical Line", shortcut: "V" },
+  { type: "trendline", icon: "╱", label: "Trendline", shortcut: "T" },
+  { type: "fibonacci", icon: "φ", label: "Fibonacci", shortcut: "F" },
+  { type: "rectangle", icon: "▭", label: "Rectangle", shortcut: "R" },
+  { type: "arrow-up", icon: "↑", label: "Arrow Up" },
+  { type: "arrow-down", icon: "↓", label: "Arrow Down" },
+  { type: "text", icon: "T", label: "Text", shortcut: "A" },
+  { type: "measure", icon: "📏", label: "Measure", shortcut: "M" },
 ];
 
 // Cursor tool is handled separately since it's not a drawing type
-const CURSOR_TOOL = { icon: '✋', label: 'Cursor (Pan)', shortcut: 'Esc' };
+const CURSOR_TOOL = { icon: "✋", label: "Cursor (Pan)", shortcut: "Esc" };
 
 export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
   activeDrawing,
@@ -46,15 +51,9 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
   onExport,
   onImport,
   drawingsCount,
-  theme = 'dark',
+  theme = "dark",
 }) => {
   const [showMore, setShowMore] = useState(false);
-
-  const bgColor = theme === 'dark' ? '#1e222d' : '#f5f5f5';
-  const borderColor = theme === 'dark' ? '#2b2b43' : '#e1e1e1';
-  const textColor = theme === 'dark' ? '#d1d4dc' : '#191919';
-  const activeColor = theme === 'dark' ? '#3179F5' : '#1976D2';
-  const hoverColor = theme === 'dark' ? '#363C4E' : '#d0d0d0';
 
   const handleToolClick = (tool: DrawingType) => {
     if (activeDrawing === tool) {
@@ -74,42 +73,19 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
         const content = e.target?.result as string;
         onImport();
         // Parent component will handle actual import logic
-        console.log('Import file content:', content);
+        console.log("Import file content:", content);
       } catch (error) {
-        console.error('Failed to read import file:', error);
+        console.error("Failed to read import file:", error);
       }
     };
     reader.readAsText(file);
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        padding: '12px',
-        background: bgColor,
-        borderBottom: `1px solid ${borderColor}`,
-      }}
-    >
+    <div className="flex flex-col gap-2 p-3 bg-dark-bg-secondary border-b border-dark-border-primary">
       {/* Main toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <span
-          style={{
-            fontSize: '13px',
-            fontWeight: 'bold',
-            color: textColor,
-            marginRight: '8px',
-          }}
-        >
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-xl font-bold text-dark-text-secondary mr-2">
           Drawing Tools:
         </span>
 
@@ -117,27 +93,11 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
         <button
           onClick={() => onSelectTool(null)}
           title={`${CURSOR_TOOL.label} (${CURSOR_TOOL.shortcut})`}
-          style={{
-            padding: '8px 12px',
-            background: activeDrawing === null ? activeColor : borderColor,
-            border: 'none',
-            borderRadius: '4px',
-            color: activeDrawing === null ? '#ffffff' : textColor,
-            cursor: 'pointer',
-            fontSize: '16px',
-            fontWeight: 'bold',
-            transition: 'all 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            if (activeDrawing !== null) {
-              e.currentTarget.style.background = hoverColor;
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (activeDrawing !== null) {
-              e.currentTarget.style.background = borderColor;
-            }
-          }}
+          className={`px-3 py-2 rounded text-base font-bold transition-all ${
+            activeDrawing === null
+              ? "bg-dark-accent-blue text-white"
+              : "bg-dark-bg-tertiary text-dark-text-secondary hover:bg-dark-bg-hover"
+          }`}
         >
           {CURSOR_TOOL.icon}
         </button>
@@ -147,31 +107,12 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
           <button
             key={tool.type}
             onClick={() => handleToolClick(tool.type)}
-            title={`${tool.label}${tool.shortcut ? ` (${tool.shortcut})` : ''}`}
-            style={{
-              padding: '8px 12px',
-              background: activeDrawing === tool.type ? activeColor : borderColor,
-              border: 'none',
-              borderRadius: '4px',
-              color: activeDrawing === tool.type ? '#ffffff' : textColor,
-              cursor: 'pointer',
-              fontSize: '16px',
-              fontWeight: 'bold',
-              transition: 'all 0.2s',
-              minWidth: '40px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            onMouseEnter={(e) => {
-              if (activeDrawing !== tool.type) {
-                e.currentTarget.style.background = hoverColor;
-              }
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background =
-                activeDrawing === tool.type ? activeColor : borderColor;
-            }}
+            title={`${tool.label}${tool.shortcut ? ` (${tool.shortcut})` : ""}`}
+            className={`px-3 py-2 rounded text-base font-bold transition-all min-w-[40px] flex items-center justify-center ${
+              activeDrawing === tool.type
+                ? "bg-dark-accent-blue text-white"
+                : "bg-dark-bg-tertiary text-dark-text-secondary hover:bg-dark-bg-hover"
+            }`}
           >
             {tool.icon}
           </button>
@@ -181,18 +122,7 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
         {!showMore && DRAWING_TOOLS.length > 6 && (
           <button
             onClick={() => setShowMore(true)}
-            style={{
-              padding: '8px 12px',
-              background: borderColor,
-              border: 'none',
-              borderRadius: '4px',
-              color: textColor,
-              cursor: 'pointer',
-              fontSize: '12px',
-              fontWeight: 'bold',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = hoverColor)}
-            onMouseLeave={(e) => (e.currentTarget.style.background = borderColor)}
+            className="px-3 py-2 bg-dark-bg-tertiary border-none rounded text-xs font-bold text-dark-text-secondary cursor-pointer hover:bg-dark-bg-hover transition-colors"
           >
             +{DRAWING_TOOLS.length - 6} More
           </button>
@@ -201,58 +131,24 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
         {showMore && (
           <button
             onClick={() => setShowMore(false)}
-            style={{
-              padding: '8px 12px',
-              background: borderColor,
-              border: 'none',
-              borderRadius: '4px',
-              color: textColor,
-              cursor: 'pointer',
-              fontSize: '12px',
-              fontWeight: 'bold',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = hoverColor)}
-            onMouseLeave={(e) => (e.currentTarget.style.background = borderColor)}
+            className="px-3 py-2 bg-dark-bg-tertiary border-none rounded text-xs font-bold text-dark-text-secondary cursor-pointer hover:bg-dark-bg-hover transition-colors"
           >
             Show Less
           </button>
         )}
 
         {/* Divider */}
-        <div
-          style={{
-            width: '1px',
-            height: '30px',
-            background: borderColor,
-            margin: '0 8px',
-          }}
-        />
+        <div className="w-px h-[30px] bg-dark-border-primary mx-2" />
 
         {/* Action buttons */}
         <button
           onClick={onClearAll}
           disabled={drawingsCount === 0}
-          style={{
-            padding: '8px 16px',
-            background: drawingsCount > 0 ? '#ef5350' : borderColor,
-            border: 'none',
-            borderRadius: '4px',
-            color: drawingsCount > 0 ? '#ffffff' : textColor,
-            cursor: drawingsCount > 0 ? 'pointer' : 'not-allowed',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            opacity: drawingsCount > 0 ? 1 : 0.5,
-          }}
-          onMouseEnter={(e) => {
-            if (drawingsCount > 0) {
-              e.currentTarget.style.background = '#d32f2f';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (drawingsCount > 0) {
-              e.currentTarget.style.background = '#ef5350';
-            }
-          }}
+          className={`px-4 py-2 rounded text-xs font-bold transition-colors ${
+            drawingsCount > 0
+              ? "bg-red-500 text-white hover:bg-red-600 cursor-pointer"
+              : "bg-dark-bg-tertiary text-dark-text-secondary opacity-50 cursor-not-allowed"
+          }`}
         >
           🗑️ Clear All ({drawingsCount})
         </button>
@@ -260,91 +156,36 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
         <button
           onClick={onExport}
           disabled={drawingsCount === 0}
-          style={{
-            padding: '8px 16px',
-            background: drawingsCount > 0 ? '#4CAF50' : borderColor,
-            border: 'none',
-            borderRadius: '4px',
-            color: drawingsCount > 0 ? '#ffffff' : textColor,
-            cursor: drawingsCount > 0 ? 'pointer' : 'not-allowed',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            opacity: drawingsCount > 0 ? 1 : 0.5,
-          }}
-          onMouseEnter={(e) => {
-            if (drawingsCount > 0) {
-              e.currentTarget.style.background = '#388E3C';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (drawingsCount > 0) {
-              e.currentTarget.style.background = '#4CAF50';
-            }
-          }}
+          className={`px-4 py-2 rounded text-xs font-bold transition-colors ${
+            drawingsCount > 0
+              ? "bg-green-500 text-white hover:bg-green-600 cursor-pointer"
+              : "bg-dark-bg-tertiary text-dark-text-secondary opacity-50 cursor-not-allowed"
+          }`}
         >
           💾 Export
         </button>
 
-        <label
-          style={{
-            padding: '8px 16px',
-            background: '#2196F3',
-            border: 'none',
-            borderRadius: '4px',
-            color: '#ffffff',
-            cursor: 'pointer',
-            fontSize: '12px',
-            fontWeight: 'bold',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#1976D2')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#2196F3')}
-        >
+        <label className="px-4 py-2 bg-blue-500 border-none rounded text-xs font-bold text-white cursor-pointer hover:bg-blue-600 transition-colors">
           📂 Import
           <input
             type="file"
             accept=".json"
             onChange={handleFileImport}
-            style={{ display: 'none' }}
+            className="hidden"
           />
         </label>
       </div>
 
       {/* Active drawing indicator */}
       {activeDrawing && (
-        <div
-          style={{
-            padding: '8px 12px',
-            background: activeColor,
-            borderRadius: '4px',
-            color: '#ffffff',
-            fontSize: '13px',
-            fontWeight: 'bold',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
+        <div className="px-3 py-2 bg-dark-accent-blue rounded text-white text-sm font-bold flex items-center justify-between">
           <span>
-            Drawing Mode: {DRAWING_TOOLS.find((t) => t.type === activeDrawing)?.label}
+            Drawing Mode:{" "}
+            {DRAWING_TOOLS.find((t) => t.type === activeDrawing)?.label}
           </span>
           <button
             onClick={() => onSelectTool(null)}
-            style={{
-              padding: '4px 8px',
-              background: 'rgba(255,255,255,0.2)',
-              border: 'none',
-              borderRadius: '3px',
-              color: '#ffffff',
-              cursor: 'pointer',
-              fontSize: '11px',
-              fontWeight: 'bold',
-            }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.background = 'rgba(255,255,255,0.3)')
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')
-            }
+            className="px-2 py-1 bg-white/20 border-none rounded text-white text-[11px] font-bold cursor-pointer hover:bg-white/30 transition-colors"
           >
             ESC to Cancel
           </button>
@@ -352,14 +193,9 @@ export const DrawingToolbar: React.FC<DrawingToolbarProps> = ({
       )}
 
       {/* Keyboard shortcuts hint */}
-      <div
-        style={{
-          fontSize: '11px',
-          color: theme === 'dark' ? '#888' : '#666',
-          fontStyle: 'italic',
-        }}
-      >
-        💡 Tip: Use keyboard shortcuts (H, V, T, F, etc.) to quickly select tools
+      <div className="text-[11px] text-dark-text-tertiary italic">
+        💡 Tip: Use keyboard shortcuts (H, V, T, F, etc.) to quickly select
+        tools
       </div>
     </div>
   );

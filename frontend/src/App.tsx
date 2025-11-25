@@ -15,7 +15,6 @@ import { PaperTradingPanel } from "./components/PaperTradingPanel";
 import { StrategyEditor } from "./components/StrategyEditor";
 import { PineScriptEditor } from "./components/PineScriptEditor";
 import { ControlPanel } from "./components/ControlPanel";
-import "./App.css";
 
 const queryClient = new QueryClient();
 
@@ -43,13 +42,17 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="app-container">
-        <header className="app-header">
-          <h1>TradingView-Pro</h1>
-          <p className="subtitle">Advanced Financial Visualization Platform</p>
+      <div className="min-h-screen flex flex-col bg-dark-bg-primary">
+        <header className="px-8 py-6 bg-dark-bg-secondary border-b border-dark-border-primary">
+          <h1 className="text-3xl font-semibold text-dark-text-primary mb-1">
+            TradingView-Pro
+          </h1>
+          <p className="text-sm text-dark-text-tertiary">
+            Advanced Financial Visualization Platform
+          </p>
         </header>
 
-        <main className="app-main">
+        <main className="flex-1 p-8">
           <ControlPanel
             symbol={symbol}
             onSymbolChange={setSymbol}
@@ -66,7 +69,7 @@ function App() {
           />
 
           {showPaperTrading && (
-            <div style={{ marginBottom: "20px" }}>
+            <div className="mb-5">
               <PaperTradingPanel
                 symbol={`${symbol.toUpperCase()}/USD`}
                 onTradeExecuted={handleTradeExecuted}
@@ -75,13 +78,13 @@ function App() {
           )}
 
           {showStrategyEditor && (
-            <div style={{ marginBottom: "20px" }}>
+            <div className="mb-5">
               <StrategyEditor symbol={symbol} />
             </div>
           )}
 
           {showPineScriptEditor && (
-            <div style={{ marginBottom: "20px" }}>
+            <div className="mb-5">
               <PineScriptEditor />
             </div>
           )}
@@ -93,13 +96,14 @@ function App() {
           />
         </main>
 
-        <footer className="app-footer">
+        <footer className="px-8 py-6 bg-dark-bg-secondary border-t border-dark-border-primary text-center text-sm text-dark-text-tertiary">
           <p>
             Powered by{" "}
             <a
               href="https://github.com/tradingview/lightweight-charts"
               target="_blank"
               rel="noopener noreferrer"
+              className="text-dark-accent-blue hover:text-blue-400 transition-colors"
             >
               TradingView Lightweight Charts
             </a>

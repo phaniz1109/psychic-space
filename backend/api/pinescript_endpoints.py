@@ -9,9 +9,26 @@ from typing import Optional, Dict, Any, List
 import pandas as pd
 import numpy as np
 from datetime import datetime
+import sys
+import os
 
-from ..pine2py.translator import translate
-from ..pine2py.executor import execute_translated_code
+# Fix import path issue when running from backend directory
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
+# Import pine2py modules - try different import strategies
+try:
+    from backend.pine2py.translator import translate
+    from backend.pine2py.executor import execute_translated_code
+except ImportError:
+    try:
+        from pine2py.translator import translate
+        from pine2py.executor import execute_translated_code
+    except ImportError:
+        # Relative import fallback
+        from ..pine2py.translator import translate
+        from ..pine2py.executor import execute_translated_code
 
 router = APIRouter()
 

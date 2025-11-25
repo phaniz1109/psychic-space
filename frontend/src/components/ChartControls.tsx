@@ -103,19 +103,25 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
   };
 
   return (
-    <div className="chart-controls">
-      <div className="control-group">
-        <label className="symbol-label">{symbol}</label>
+    <div className="flex gap-6 mb-4 py-2 px-2 border-b border-dark-border-primary items-center flex-wrap rounded-lg min-w-fit">
+      <div className="flex items-center gap-2">
+        <label className="text-3xl font-semibold text-dark-text-primary">
+          {symbol}
+        </label>
       </div>
 
-      <div className="control-group">
-        <label>Timeframe:</label>
-        <div className="button-group">
+      <div className="flex items-center gap-2">
+        <label className="text-sm font-medium text-dark-text-tertiary">
+          Timeframe:
+        </label>
+        <div className="flex gap-1">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf.value}
-              className={`timeframe-btn ${
-                timeframe === tf.value ? "active" : ""
+              className={`px-3 py-1 text-xs font-medium rounded transition-all ${
+                timeframe === tf.value
+                  ? "bg-dark-accent-blue text-white border border-dark-accent-blue"
+                  : "bg-dark-bg-tertiary text-dark-text-secondary border border-dark-border-secondary hover:bg-dark-bg-hover"
               }`}
               onClick={() => onTimeframeChange(tf.value)}
             >
@@ -125,12 +131,14 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
         </div>
       </div>
 
-      <div className="control-group">
-        <label>Source:</label>
+      <div className="flex items-center gap-2">
+        <label className="text-sm font-medium text-dark-text-tertiary">
+          Source:
+        </label>
         <select
           value={source}
           onChange={(e) => onSourceChange(e.target.value)}
-          className="source-select"
+          className="px-3 py-1 bg-dark-bg-tertiary border border-dark-border-secondary rounded text-dark-text-secondary text-sm cursor-pointer hover:bg-dark-bg-hover transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent-blue"
         >
           {DATA_SOURCES.map((src) => (
             <option key={src.value} value={src.value}>
@@ -142,12 +150,14 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
 
       {/* Strategy Selector */}
       {onStrategySelect && (
-        <div className="control-group">
-          <label>Strategy:</label>
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-dark-text-tertiary">
+            Strategy:
+          </label>
           <select
             value={activeStrategyId || ""}
             onChange={handleStrategyChange}
-            className="strategy-select"
+            className="px-3 py-1 bg-dark-bg-tertiary border border-dark-border-secondary rounded text-dark-text-secondary text-sm cursor-pointer hover:bg-dark-bg-hover transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent-blue"
           >
             <option value="">No Strategy</option>
             {strategies.map((strategy) => (
@@ -159,15 +169,21 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
         </div>
       )}
 
-      <div className="control-group indicators">
+      <div className="flex items-center gap-2 ml-auto">
         {enableAlerts && (
-          <span className="indicator-badge alerts">📍 Resonance Alerts</span>
+          <span className="px-3 py-3 rounded text-xs font-medium bg-blue-500/20 text-blue-400">
+            📍 Resonance Alerts
+          </span>
         )}
         {enableML && (
-          <span className="indicator-badge ml">🤖 ML Predictions</span>
+          <span className="px-3 py-1 rounded text-xs font-medium bg-green-500/20 text-green-400">
+            🤖 ML Predictions
+          </span>
         )}
         {activeStrategyId && (
-          <span className="indicator-badge strategy">⚡ Strategy Active</span>
+          <span className="px-3 py-1 rounded text-xs font-medium bg-purple-500/20 text-purple-400">
+            ⚡ Strategy Active
+          </span>
         )}
       </div>
     </div>

@@ -14,8 +14,23 @@ import asyncio
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 from pydantic import BaseModel, ValidationError
+import sys
+import os
 
-from ..api.config import settings
+# Fix import path issue when running from backend directory
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
+# Import settings - try different import strategies
+try:
+    from backend.api.config import settings
+except ImportError:
+    try:
+        from api.config import settings
+    except ImportError:
+        # Relative import fallback
+        from ..api.config import settings
 
 
 class ResonanceAlert(BaseModel):

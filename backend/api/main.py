@@ -11,7 +11,13 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import os
+import sys
 from dotenv import load_dotenv
+
+# Fix import path issue when running from backend directory
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
 
 from .config import settings
 from .broker_endpoints import router as broker_router
@@ -20,12 +26,31 @@ from .paper_trading_endpoints import router as paper_trading_router
 from .strategy_endpoints import router as strategy_router
 from .news_endpoints import router as news_router
 from .pinescript_endpoints import router as pinescript_router
-from ..bridges.resonance_bridge import ResonanceBridge, set_resonance_instance
-from ..bridges.tradingview_bridge import TradingViewBridge
-from ..middleware.error_handler import error_handler_middleware
-from ..middleware.logging_middleware import logging_middleware
-from ..middleware.rate_limiter import rate_limiter_middleware
-from ..database import init_db
+
+# Import bridges, middleware, and database - try different import strategies
+try:
+    from backend.bridges.resonance_bridge import ResonanceBridge, set_resonance_instance
+    from backend.bridges.tradingview_bridge import TradingViewBridge
+    from backend.middleware.error_handler import error_handler_middleware
+    from backend.middleware.logging_middleware import logging_middleware
+    from backend.middleware.rate_limiter import rate_limiter_middleware
+    from backend.database import init_db
+except ImportError:
+    try:
+        from bridges.resonance_bridge import ResonanceBridge, set_resonance_instance
+        from bridges.tradingview_bridge import TradingViewBridge
+        from middleware.error_handler import error_handler_middleware
+        from middleware.logging_middleware import logging_middleware
+        from middleware.rate_limiter import rate_limiter_middleware
+        from database import init_db
+    except ImportError:
+        # Relative import fallback
+        from ..bridges.resonance_bridge import ResonanceBridge, set_resonance_instance
+        from ..bridges.tradingview_bridge import TradingViewBridge
+        from ..middleware.error_handler import error_handler_middleware
+        from ..middleware.logging_middleware import logging_middleware
+        from ..middleware.rate_limiter import rate_limiter_middleware
+        from ..database import init_db
 
 load_dotenv()
 
@@ -164,7 +189,14 @@ async def health_check():
             "resonance": "connected"
         }
     """
-    from ..database import engine
+    # Import database engine - try different import strategies
+    try:
+        from backend.database import engine
+    except ImportError:
+        try:
+            from database import engine
+        except ImportError:
+            from ..database import engine
 
     health_status = {
         "api": "healthy",

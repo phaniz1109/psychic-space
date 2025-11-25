@@ -322,6 +322,23 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     };
   }, [theme]);
 
+  // Resize chart when sidebar state changes
+  useEffect(() => {
+    if (chartRef.current && chartContainerRef.current) {
+      // Small delay to ensure DOM has updated after transition
+      const timeoutId = setTimeout(() => {
+        if (chartRef.current && chartContainerRef.current) {
+          const newWidth = chartContainerRef.current.clientWidth;
+          chartRef.current.applyOptions({
+            width: newWidth,
+          });
+        }
+      }, 350); // Slightly longer than transition duration (300ms)
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [newsSidebarOpen, isFullscreen]);
+
   // Control chart panning based on drawing mode
   useEffect(() => {
     if (!chartRef.current) return;
@@ -1028,27 +1045,21 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
   if (error) {
     return (
-      <div className="chart-error">
-        <h3>Chart Error</h3>
-        <p>{error.message}</p>
-        <p>Trying fallback data source...</p>
+      <div className="p-5 bg-dark-bg-secondary rounded-lg border border-dark-border-primary text-dark-text-secondary">
+        <h3 className="text-lg font-bold text-red-400 mb-2">Chart Error</h3>
+        <p className="text-sm mb-1">{error.message}</p>
+        <p className="text-sm text-dark-text-tertiary">
+          Trying fallback data source...
+        </p>
       </div>
     );
   }
 
   return (
     <div
-      className="trading-chart-container"
-      style={{
-        position: isFullscreen ? "fixed" : "relative",
-        top: isFullscreen ? 0 : "auto",
-        left: isFullscreen ? 0 : "auto",
-        right: isFullscreen ? 0 : "auto",
-        bottom: isFullscreen ? 0 : "auto",
-        zIndex: isFullscreen ? 9999 : "auto",
-        background: theme === "dark" ? "#1e222d" : "#ffffff",
-        minHeight: "100vh",
-      }}
+      className={`trading-chart-container min-h-screen rounded-lg ${
+        isFullscreen ? "fixed inset-0 z-[9999]" : "relative"
+      } ${theme === "dark" ? "bg-dark-bg-secondary" : "bg-white"}`}
     >
       {/* News Sidebar - hidden in fullscreen */}
       {!isFullscreen && (
@@ -1057,24 +1068,31 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
       {/* Main content area - adjusts margin based on sidebar state */}
       <div
-        style={{
-          marginLeft: isFullscreen ? "0" : newsSidebarOpen ? "320px" : "0",
-          transition: "margin-left 0.3s ease",
-        }}
+        className={`transition-all duration-300 ${
+          isFullscreen
+            ? "ml-0 p-0"
+            : newsSidebarOpen
+            ? "ml-80 p-4"
+            : "ml-0 p-4 w-full"
+        } ${
+          !isFullscreen && newsSidebarOpen ? "max-w-[calc(100%-320px)]" : ""
+        }`}
       >
         {/* Controls - hidden in fullscreen */}
         {!isFullscreen && (
-          <ChartControls
-            symbol={symbol}
-            timeframe={currentTimeframe}
-            source={currentSource}
-            onTimeframeChange={handleTimeframeChange}
-            onSourceChange={handleSourceChange}
-            enableAlerts={enableAlerts}
-            enableML={enableML}
-            onStrategySelect={handleStrategySelect}
-            activeStrategyId={activeStrategy?.id || null}
-          />
+          <div className="w-full overflow-x-auto">
+            <ChartControls
+              symbol={symbol}
+              timeframe={currentTimeframe}
+              source={currentSource}
+              onTimeframeChange={handleTimeframeChange}
+              onSourceChange={handleSourceChange}
+              enableAlerts={enableAlerts}
+              enableML={enableML}
+              onStrategySelect={handleStrategySelect}
+              activeStrategyId={activeStrategy?.id || null}
+            />
+          </div>
         )}
 
         {/* Drawing Toolbar - hidden in fullscreen */}
@@ -1093,120 +1111,100 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         {/* Indicator toggles - hidden in fullscreen */}
         {!isFullscreen && (
           <div
-            className="indicator-panel"
-            style={{
-              padding: "10px",
-              background: theme === "dark" ? "#1e222d" : "#f5f5f5",
-              borderBottom: "1px solid #2b2b43",
-              display: "flex",
-              gap: "10px",
-              flexWrap: "wrap",
-            }}
+            className={`p-2.5 border-b border-dark-border-primary flex gap-2.5 flex-wrap ${
+              theme === "dark" ? "bg-dark-bg-secondary" : "bg-gray-100"
+            }`}
           >
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.volume}
                 onChange={() => toggleIndicator("volume")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              Volume
+              <span className="text-sm">Volume</span>
             </label>
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.sma20}
                 onChange={() => toggleIndicator("sma20")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              SMA 20
+              <span className="text-sm">SMA 20</span>
             </label>
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.sma50}
                 onChange={() => toggleIndicator("sma50")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              SMA 50
+              <span className="text-sm">SMA 50</span>
             </label>
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.ema20}
                 onChange={() => toggleIndicator("ema20")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              EMA 20
+              <span className="text-sm">EMA 20</span>
             </label>
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.bollingerBands}
                 onChange={() => toggleIndicator("bollingerBands")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              Bollinger Bands
+              <span className="text-sm">Bollinger Bands</span>
             </label>
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.rsi}
                 onChange={() => toggleIndicator("rsi")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              RSI
+              <span className="text-sm">RSI</span>
             </label>
             <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-              }}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               <input
                 type="checkbox"
                 checked={indicators.macd}
                 onChange={() => toggleIndicator("macd")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
               />
-              MACD
+              <span className="text-sm">MACD</span>
             </label>
           </div>
         )}
@@ -1214,22 +1212,14 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         {/* Time Range and Tools Panel - hidden in fullscreen */}
         {!isFullscreen && (
           <div
-            style={{
-              padding: "10px",
-              background: theme === "dark" ? "#1e222d" : "#f5f5f5",
-              borderBottom: "1px solid #2b2b43",
-              display: "flex",
-              gap: "10px",
-              alignItems: "center",
-              flexWrap: "wrap",
-            }}
+            className={`p-2.5 border-b border-dark-border-primary flex gap-2.5 items-center flex-wrap ${
+              theme === "dark" ? "bg-dark-bg-secondary" : "bg-gray-100"
+            }`}
           >
             <span
-              style={{
-                color: theme === "dark" ? "#d1d4dc" : "#191919",
-                fontSize: "13px",
-                fontWeight: "bold",
-              }}
+              className={`text-sm font-bold ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
             >
               Time Range:
             </span>
@@ -1237,60 +1227,24 @@ export const TradingChart: React.FC<TradingChartProps> = ({
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
-                style={{
-                  padding: "4px 12px",
-                  background: theme === "dark" ? "#2b2b43" : "#e1e1e1",
-                  border: "none",
-                  borderRadius: "4px",
-                  color: theme === "dark" ? "#d1d4dc" : "#191919",
-                  cursor: "pointer",
-                  fontSize: "12px",
-                  fontWeight: "bold",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background =
-                    theme === "dark" ? "#363C4E" : "#d0d0d0")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background =
-                    theme === "dark" ? "#2b2b43" : "#e1e1e1")
-                }
+                className={`px-3 py-1 border-none rounded cursor-pointer text-xs font-bold transition-colors ${
+                  theme === "dark"
+                    ? "bg-dark-bg-tertiary text-dark-text-secondary hover:bg-dark-bg-hover"
+                    : "bg-gray-200 text-gray-900 hover:bg-gray-300"
+                }`}
               >
                 {range}
               </button>
             ))}
 
-            <div
-              style={{
-                marginLeft: "auto",
-                display: "flex",
-                gap: "10px",
-                alignItems: "center",
-              }}
-            >
+            <div className="ml-auto flex gap-2.5 items-center">
               <button
                 onClick={exportScreenshot}
-                style={{
-                  padding: "6px 16px",
-                  background: theme === "dark" ? "#2196F3" : "#1976D2",
-                  border: "none",
-                  borderRadius: "4px",
-                  color: "white",
-                  cursor: "pointer",
-                  fontSize: "13px",
-                  fontWeight: "bold",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background =
-                    theme === "dark" ? "#1976D2" : "#1565C0")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background =
-                    theme === "dark" ? "#2196F3" : "#1976D2")
-                }
+                className={`px-4 py-1.5 border-none rounded text-white cursor-pointer text-sm font-bold flex items-center gap-1.5 transition-colors ${
+                  theme === "dark"
+                    ? "bg-blue-500 hover:bg-blue-600"
+                    : "bg-blue-600 hover:bg-blue-700"
+                }`}
               >
                 📸 Export Chart
               </button>
@@ -1298,69 +1252,42 @@ export const TradingChart: React.FC<TradingChartProps> = ({
               {/* Strategy Legend - inline with controls */}
               {activeStrategy && strategySignals.length > 0 && (
                 <div
-                  style={{
-                    background: theme === "dark" ? "#2b2b43" : "#ffffff",
-                    border: `1px solid ${
-                      theme === "dark" ? "#363a45" : "#e1e1e1"
-                    }`,
-                    borderRadius: "6px",
-                    padding: "8px 12px",
-                    fontSize: "12px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                  }}
+                  className={`rounded-lg px-3 py-2 text-xs flex items-center gap-3 shadow-md ${
+                    theme === "dark"
+                      ? "bg-dark-bg-tertiary border border-dark-border-hover"
+                      : "bg-white border border-gray-200"
+                  }`}
                 >
                   <span
-                    style={{
-                      fontWeight: "bold",
-                      color: theme === "dark" ? "#d1d4dc" : "#191919",
-                    }}
+                    className={`font-bold ${
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }`}
                   >
                     ⚡ {activeStrategy.name}
                   </span>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "10px",
-                      alignItems: "center",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                      }}
-                    >
-                      <span style={{ color: "#00ff00", fontSize: "14px" }}>
-                        ▲
-                      </span>
+                  <div className="flex gap-2.5 items-center">
+                    <div className="flex items-center gap-1">
+                      <span className="text-green-400 text-sm">▲</span>
                       <span
-                        style={{
-                          color: theme === "dark" ? "#d1d4dc" : "#191919",
-                          fontSize: "11px",
-                        }}
+                        className={`text-[11px] ${
+                          theme === "dark"
+                            ? "text-dark-text-secondary"
+                            : "text-gray-900"
+                        }`}
                       >
                         Buy
                       </span>
                     </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                      }}
-                    >
-                      <span style={{ color: "#ff0000", fontSize: "14px" }}>
-                        ▼
-                      </span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-red-400 text-sm">▼</span>
                       <span
-                        style={{
-                          color: theme === "dark" ? "#d1d4dc" : "#191919",
-                          fontSize: "11px",
-                        }}
+                        className={`text-[11px] ${
+                          theme === "dark"
+                            ? "text-dark-text-secondary"
+                            : "text-gray-900"
+                        }`}
                       >
                         Sell
                       </span>
@@ -1372,39 +1299,19 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           </div>
         )}
 
-        <div style={{ position: "relative" }}>
+        <div
+          className={`relative ${
+            !newsSidebarOpen && !isFullscreen ? "w-full" : ""
+          }`}
+        >
           {/* Fullscreen Toggle Button */}
           <button
             onClick={toggleFullscreen}
-            style={{
-              position: "absolute",
-              top: "10px",
-              right: "10px",
-              zIndex: 1001,
-              padding: "10px 16px",
-              background: theme === "dark" ? "#2b2b43" : "#ffffff",
-              border: `1px solid ${theme === "dark" ? "#363a45" : "#e1e1e1"}`,
-              borderRadius: "6px",
-              color: theme === "dark" ? "#d1d4dc" : "#191919",
-              cursor: "pointer",
-              fontSize: "14px",
-              fontWeight: "bold",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-              transition: "all 0.2s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background =
-                theme === "dark" ? "#363a45" : "#f5f5f5";
-              e.currentTarget.style.transform = "scale(1.05)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background =
-                theme === "dark" ? "#2b2b43" : "#ffffff";
-              e.currentTarget.style.transform = "scale(1)";
-            }}
+            className={`absolute top-2.5 right-2.5 z-[1001] px-4 py-2.5 rounded-lg cursor-pointer text-sm font-bold flex items-center gap-1.5 shadow-lg transition-all hover:scale-105 ${
+              theme === "dark"
+                ? "bg-dark-bg-tertiary border border-dark-border-hover text-dark-text-secondary hover:bg-dark-bg-hover"
+                : "bg-white border border-gray-200 text-gray-900 hover:bg-gray-50"
+            }`}
           >
             {isFullscreen ? "⊗" : "⛶"}{" "}
             {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
@@ -1412,95 +1319,75 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
           <div
             ref={chartContainerRef}
-            className="chart-canvas"
+            className={`chart-canvas ${
+              !newsSidebarOpen && !isFullscreen ? "w-full" : ""
+            }`}
             onContextMenu={handleContextMenu}
           />
 
           {/* Alert Markers Legend - Resonance.ai */}
           {enableAlerts && data?.markers && data.markers.length > 0 && (
             <div
-              style={{
-                position: "absolute",
-                top: "20px",
-                left: "20px",
-                background: theme === "dark" ? "#1e222d" : "#f5f5f5",
-                border: `1px solid ${theme === "dark" ? "#2b2b43" : "#e1e1e1"}`,
-                borderRadius: "6px",
-                padding: "12px",
-                zIndex: 1000,
-                fontSize: "13px",
-                minWidth: "180px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-              }}
+              className={`absolute top-5 left-5 rounded-lg p-3 z-[1000] text-sm min-w-[180px] shadow-lg ${
+                theme === "dark"
+                  ? "bg-dark-bg-secondary border border-dark-border-primary"
+                  : "bg-gray-100 border border-gray-200"
+              }`}
             >
               <div
-                style={{
-                  fontWeight: "bold",
-                  marginBottom: "8px",
-                  color: theme === "dark" ? "#d1d4dc" : "#191919",
-                  borderBottom: `1px solid ${
-                    theme === "dark" ? "#2b2b43" : "#e1e1e1"
-                  }`,
-                  paddingBottom: "6px",
-                }}
+                className={`font-bold mb-2 pb-1.5 border-b ${
+                  theme === "dark"
+                    ? "text-dark-text-secondary border-dark-border-primary"
+                    : "text-gray-900 border-gray-200"
+                }`}
               >
                 Alert Signals
               </div>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
-              >
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
-                  <span style={{ color: "#00ff00", fontSize: "16px" }}>⬆️</span>
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-green-400 text-base">⬆️</span>
                   <span
-                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                    className={
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }
                   >
                     Breakout
                   </span>
                 </div>
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
-                  <span style={{ color: "#ff0000", fontSize: "16px" }}>⬇️</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-red-400 text-base">⬇️</span>
                   <span
-                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                    className={
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }
                   >
                     Breakdown
                   </span>
                 </div>
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-3 h-3 rounded-full bg-blue-400"></span>
                   <span
-                    style={{
-                      display: "inline-block",
-                      width: "12px",
-                      height: "12px",
-                      borderRadius: "50%",
-                      background: "#00aaff",
-                    }}
-                  ></span>
-                  <span
-                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                    className={
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }
                   >
                     Support
                   </span>
                 </div>
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-3 h-3 rounded-full bg-pink-500"></span>
                   <span
-                    style={{
-                      display: "inline-block",
-                      width: "12px",
-                      height: "12px",
-                      borderRadius: "50%",
-                      background: "#ff00aa",
-                    }}
-                  ></span>
-                  <span
-                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                    className={
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }
                   >
                     Resistance
                   </span>
@@ -1512,69 +1399,56 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           {/* Strategy Signals Legend - positioned below Resonance legend */}
           {activeStrategy && strategySignals.length > 0 && (
             <div
-              style={{
-                position: "absolute",
-                top:
-                  enableAlerts && data?.markers && data.markers.length > 0
-                    ? "240px"
-                    : "20px",
-                left: "20px",
-                background: theme === "dark" ? "#1e222d" : "#f5f5f5",
-                border: `1px solid ${theme === "dark" ? "#2b2b43" : "#e1e1e1"}`,
-                borderRadius: "6px",
-                padding: "12px",
-                zIndex: 1000,
-                fontSize: "13px",
-                minWidth: "180px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-              }}
+              className={`absolute ${
+                enableAlerts && data?.markers && data.markers.length > 0
+                  ? "top-[240px]"
+                  : "top-5"
+              } left-5 rounded-lg p-3 z-[1000] text-sm min-w-[180px] shadow-lg ${
+                theme === "dark"
+                  ? "bg-dark-bg-secondary border border-dark-border-primary"
+                  : "bg-gray-100 border border-gray-200"
+              }`}
             >
               <div
-                style={{
-                  fontWeight: "bold",
-                  marginBottom: "8px",
-                  color: theme === "dark" ? "#d1d4dc" : "#191919",
-                  borderBottom: `1px solid ${
-                    theme === "dark" ? "#2b2b43" : "#e1e1e1"
-                  }`,
-                  paddingBottom: "6px",
-                }}
+                className={`font-bold mb-2 pb-1.5 border-b ${
+                  theme === "dark"
+                    ? "text-dark-text-secondary border-dark-border-primary"
+                    : "text-gray-900 border-gray-200"
+                }`}
               >
                 Strategy: {activeStrategy.name}
               </div>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "6px" }}
-              >
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
-                  <span style={{ color: "#00ff00", fontSize: "16px" }}>▲</span>
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-green-400 text-base">▲</span>
                   <span
-                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                    className={
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }
                   >
                     Buy Signal
                   </span>
                 </div>
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
-                >
-                  <span style={{ color: "#ff0000", fontSize: "16px" }}>▼</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-red-400 text-base">▼</span>
                   <span
-                    style={{ color: theme === "dark" ? "#d1d4dc" : "#191919" }}
+                    className={
+                      theme === "dark"
+                        ? "text-dark-text-secondary"
+                        : "text-gray-900"
+                    }
                   >
                     Sell Signal
                   </span>
                 </div>
                 <div
-                  style={{
-                    marginTop: "4px",
-                    paddingTop: "6px",
-                    borderTop: `1px solid ${
-                      theme === "dark" ? "#2b2b43" : "#e1e1e1"
-                    }`,
-                    fontSize: "11px",
-                    color: "#888",
-                  }}
+                  className={`mt-1 pt-1.5 border-t text-[11px] text-dark-text-tertiary ${
+                    theme === "dark"
+                      ? "border-dark-border-primary"
+                      : "border-gray-200"
+                  }`}
                 >
                   {strategySignals.length} signal
                   {strategySignals.length !== 1 ? "s" : ""}
@@ -1587,66 +1461,30 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         {/* Right-click context menu */}
         {contextMenu.visible && (
           <div
-            className="context-menu"
+            className="fixed bg-dark-bg-secondary border border-dark-border-primary rounded p-1 z-[1000] shadow-xl min-w-[200px]"
             style={{
-              position: "fixed",
               left: `${contextMenu.x}px`,
               top: `${contextMenu.y}px`,
-              background: "#1e222d",
-              border: "1px solid #2b2b43",
-              borderRadius: "4px",
-              padding: "4px 0",
-              zIndex: 1000,
-              boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
-              minWidth: "200px",
             }}
           >
-            <div
-              style={{ padding: "4px 0", borderBottom: "1px solid #2b2b43" }}
-            >
-              <div
-                style={{
-                  padding: "4px 16px",
-                  color: "#888",
-                  fontSize: "12px",
-                  fontWeight: "bold",
-                }}
-              >
+            <div className="py-1 border-b border-dark-border-primary">
+              <div className="px-4 py-1 text-dark-text-tertiary text-xs font-bold">
                 DRAWING TOOLS
               </div>
               <div
                 onClick={() => handleDrawingTool("horizontal")}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                  background:
-                    drawingMode === "horizontal" ? "#2b2b43" : "transparent",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background =
-                    drawingMode === "horizontal" ? "#2b2b43" : "transparent")
-                }
+                className={`px-4 py-2 cursor-pointer text-dark-text-secondary text-sm transition-colors ${
+                  drawingMode === "horizontal"
+                    ? "bg-dark-bg-tertiary"
+                    : "bg-transparent hover:bg-dark-bg-tertiary"
+                }`}
               >
                 📏 Add Horizontal Line
               </div>
             </div>
 
-            <div
-              style={{ padding: "4px 0", borderBottom: "1px solid #2b2b43" }}
-            >
-              <div
-                style={{
-                  padding: "4px 16px",
-                  color: "#888",
-                  fontSize: "12px",
-                  fontWeight: "bold",
-                }}
-              >
+            <div className="py-1 border-b border-dark-border-primary">
+              <div className="px-4 py-1 text-dark-text-tertiary text-xs font-bold">
                 INDICATORS
               </div>
               <div
@@ -1654,18 +1492,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("sma20");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.sma20 ? "✓" : "○"} SMA 20
               </div>
@@ -1674,18 +1501,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("sma50");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.sma50 ? "✓" : "○"} SMA 50
               </div>
@@ -1694,18 +1510,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("ema20");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.ema20 ? "✓" : "○"} EMA 20
               </div>
@@ -1714,18 +1519,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("bollingerBands");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.bollingerBands ? "✓" : "○"} Bollinger Bands
               </div>
@@ -1734,18 +1528,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("volume");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.volume ? "✓" : "○"} Volume
               </div>
@@ -1754,18 +1537,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("rsi");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.rsi ? "✓" : "○"} RSI
               </div>
@@ -1774,38 +1546,16 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                   toggleIndicator("macd");
                   closeContextMenu();
                 }}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#d1d4dc",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.macd ? "✓" : "○"} MACD
               </div>
             </div>
 
-            <div style={{ padding: "4px 0" }}>
+            <div className="py-1">
               <div
                 onClick={clearAllDrawings}
-                style={{
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  color: "#ef5350",
-                  fontSize: "13px",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = "#2b2b43")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = "transparent")
-                }
+                className="px-4 py-2 cursor-pointer text-red-400 text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 🗑️ Clear All Drawings
               </div>
@@ -1814,45 +1564,26 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         )}
 
         {isLoading && (
-          <div className="chart-loading-overlay">
-            <div className="spinner">Loading chart data...</div>
+          <div className="absolute inset-0 flex items-center justify-center bg-dark-bg-secondary/80 z-[1000]">
+            <div className="text-dark-text-secondary font-medium">
+              Loading chart data...
+            </div>
           </div>
         )}
 
         {/* Mock Data Warning Banner */}
         {(data as any)?._isMock && (
-          <div
-            style={{
-              position: "absolute",
-              top: "10px",
-              right: "10px",
-              background: "rgba(255, 152, 0, 0.9)",
-              color: "#fff",
-              padding: "8px 16px",
-              borderRadius: "6px",
-              fontSize: "13px",
-              fontWeight: "500",
-              zIndex: 1001,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-            }}
-          >
+          <div className="absolute top-2.5 right-2.5 bg-orange-500/90 text-white px-4 py-2 rounded-lg text-sm font-medium z-[1001] shadow-lg flex items-center gap-2">
             <span>⚠️</span>
             <span>Using Mock Data (Backend Unavailable)</span>
           </div>
         )}
 
-        <div className="chart-info">
-          <span className="data-source">
-            Source: {data?.source || currentSource}
-          </span>
-          {data?.candles && (
-            <span className="candle-count">{data.candles.length} candles</span>
-          )}
+        <div className="absolute bottom-2 left-2 flex gap-3 text-xs text-dark-text-tertiary">
+          <span>Source: {data?.source || currentSource}</span>
+          {data?.candles && <span>{data.candles.length} candles</span>}
           {drawingsCount > 0 && (
-            <span className="drawings-count">
+            <span>
               {drawingsCount} drawing{drawingsCount > 1 ? "s" : ""}
             </span>
           )}

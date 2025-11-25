@@ -38,10 +38,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onShowPineScriptEditorChange,
 }) => {
   return (
-    <div className="controls-panel">
-      <div className="symbol-selector">
-        <label>Symbol:</label>
-        <select value={symbol} onChange={(e) => onSymbolChange(e.target.value)}>
+    <div className="flex gap-8 mb-6 p-4 bg-dark-bg-secondary rounded-lg items-center shadow-lg">
+      <div className="flex items-center gap-2">
+        <label className="font-medium text-dark-text-secondary">Symbol:</label>
+        <select
+          value={symbol}
+          onChange={(e) => onSymbolChange(e.target.value)}
+          className="px-4 py-2 bg-dark-bg-tertiary border border-dark-border-secondary rounded text-dark-text-secondary text-sm cursor-pointer hover:bg-dark-bg-hover transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent-blue"
+        >
           <option value="bitcoin">Bitcoin (BTC)</option>
           <option value="ethereum">Ethereum (ETH)</option>
           <option value="binancecoin">Binance Coin (BNB)</option>
@@ -50,50 +54,55 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         </select>
       </div>
 
-      <div className="feature-toggles">
-        <label>
+      <div className="flex gap-6">
+        <label className="flex items-center gap-2 cursor-pointer text-dark-text-secondary hover:text-dark-text-primary transition-colors">
           <input
             type="checkbox"
             checked={enableAlerts}
             onChange={(e) => onEnableAlertsChange(e.target.checked)}
+            className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
           />
-          Resonance.ai Alerts
+          <span className="text-sm">Resonance.ai Alerts</span>
         </label>
 
-        <label>
+        <label className="flex items-center gap-2 cursor-pointer text-dark-text-secondary hover:text-dark-text-primary transition-colors">
           <input
             type="checkbox"
             checked={enableML}
             onChange={(e) => onEnableMLChange(e.target.checked)}
+            className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
           />
-          ML Predictions
+          <span className="text-sm">ML Predictions</span>
         </label>
 
-        <label>
+        <label className="flex items-center gap-2 cursor-pointer text-dark-text-secondary hover:text-dark-text-primary transition-colors">
           <input
             type="checkbox"
             checked={showPaperTrading}
             onChange={(e) => onShowPaperTradingChange(e.target.checked)}
+            className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
           />
-          Paper Trading
+          <span className="text-sm">Paper Trading</span>
         </label>
 
-        <label>
+        <label className="flex items-center gap-2 cursor-pointer text-dark-text-secondary hover:text-dark-text-primary transition-colors">
           <input
             type="checkbox"
             checked={showStrategyEditor}
             onChange={(e) => onShowStrategyEditorChange(e.target.checked)}
+            className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
           />
-          Strategy Editor
+          <span className="text-sm">Strategy Editor</span>
         </label>
 
-        <label>
+        <label className="flex items-center gap-2 cursor-pointer text-dark-text-secondary hover:text-dark-text-primary transition-colors">
           <input
             type="checkbox"
             checked={showPineScriptEditor}
             onChange={(e) => onShowPineScriptEditorChange(e.target.checked)}
+            className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
           />
-          Pine Script Editor
+          <span className="text-sm">Pine Script Editor</span>
         </label>
       </div>
     </div>

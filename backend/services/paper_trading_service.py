@@ -8,13 +8,38 @@ from typing import Dict, List, Optional
 from datetime import datetime
 import uuid
 from collections import defaultdict
+import sys
+import os
 
-from ..models.paper_trading import (
-    PortfolioData, OrderData, PositionData, TradeData,
-    Portfolio, PortfolioSummary, Order, Position, Trade, PortfolioStats,
-    CreateOrderRequest, CreatePortfolioRequest,
-    OrderSide, OrderType, OrderStatus, PositionSide
-)
+# Fix import path issue when running from backend directory
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
+# Import models - try different import strategies
+try:
+    from backend.models.paper_trading import (
+        PortfolioData, OrderData, PositionData, TradeData,
+        Portfolio, PortfolioSummary, Order, Position, Trade, PortfolioStats,
+        CreateOrderRequest, CreatePortfolioRequest,
+        OrderSide, OrderType, OrderStatus, PositionSide
+    )
+except ImportError:
+    try:
+        from models.paper_trading import (
+            PortfolioData, OrderData, PositionData, TradeData,
+            Portfolio, PortfolioSummary, Order, Position, Trade, PortfolioStats,
+            CreateOrderRequest, CreatePortfolioRequest,
+            OrderSide, OrderType, OrderStatus, PositionSide
+        )
+    except ImportError:
+        # Relative import fallback
+        from ..models.paper_trading import (
+            PortfolioData, OrderData, PositionData, TradeData,
+            Portfolio, PortfolioSummary, Order, Position, Trade, PortfolioStats,
+            CreateOrderRequest, CreatePortfolioRequest,
+            OrderSide, OrderType, OrderStatus, PositionSide
+        )
 
 
 class PaperTradingService:

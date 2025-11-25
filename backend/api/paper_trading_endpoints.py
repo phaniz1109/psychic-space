@@ -7,12 +7,35 @@ RESTful API for virtual portfolio management
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
 import httpx
+import sys
+import os
 
-from ..models.paper_trading import (
-    Portfolio, PortfolioSummary, Order, Position, Trade,
-    CreatePortfolioRequest, CreateOrderRequest, OrderStatus
-)
-from ..services.paper_trading_service import get_paper_trading_service
+# Fix import path issue when running from backend directory
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
+# Import models and services - try different import strategies
+try:
+    from backend.models.paper_trading import (
+        Portfolio, PortfolioSummary, Order, Position, Trade,
+        CreatePortfolioRequest, CreateOrderRequest, OrderStatus
+    )
+    from backend.services.paper_trading_service import get_paper_trading_service
+except ImportError:
+    try:
+        from models.paper_trading import (
+            Portfolio, PortfolioSummary, Order, Position, Trade,
+            CreatePortfolioRequest, CreateOrderRequest, OrderStatus
+        )
+        from services.paper_trading_service import get_paper_trading_service
+    except ImportError:
+        # Relative import fallback
+        from ..models.paper_trading import (
+            Portfolio, PortfolioSummary, Order, Position, Trade,
+            CreatePortfolioRequest, CreateOrderRequest, OrderStatus
+        )
+        from ..services.paper_trading_service import get_paper_trading_service
 
 router = APIRouter()
 

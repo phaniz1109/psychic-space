@@ -18,7 +18,27 @@ except ImportError:
     CCXT_AVAILABLE = False
 
 from .config import settings
-from ..models.market_data import OHLCVResponse, TickerResponse, OrderBookResponse
+import sys
+import os
+
+# Fix import path issue when running from backend directory
+# When uvicorn runs 'api.main:app' from backend/, Python treats 'api' as top-level
+# We need to add backend/ to path or use models directly
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
+# Import models - try different import strategies
+try:
+    # When running from project root: backend.models
+    from backend.models.market_data import OHLCVResponse, TickerResponse, OrderBookResponse
+except ImportError:
+    try:
+        # When running from backend directory: models
+        from models.market_data import OHLCVResponse, TickerResponse, OrderBookResponse
+    except ImportError:
+        # Relative import (should work if package structure is correct)
+        from ..models.market_data import OHLCVResponse, TickerResponse, OrderBookResponse
 
 router = APIRouter()
 
