@@ -45,7 +45,7 @@ function App() {
       <div className="min-h-screen flex flex-col bg-dark-bg-primary">
         <header className="px-8 py-6 bg-dark-bg-secondary border-b border-dark-border-primary">
           <h1 className="text-3xl font-semibold text-dark-text-primary mb-1">
-            TradingView-Pro
+            SimpleTrading-Pro
           </h1>
           <p className="text-sm text-dark-text-tertiary">
             Advanced Financial Visualization Platform

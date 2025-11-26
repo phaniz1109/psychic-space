@@ -57,6 +57,8 @@ interface IndicatorState {
   bollingerBands: boolean;
   rsi: boolean;
   macd: boolean;
+  atr: boolean;
+  superTrend: boolean;
 }
 
 type DrawingMode = "horizontal" | "vertical" | "trendline" | null;
@@ -138,6 +140,154 @@ const calculateRSI = (prices: number[], period: number = 14): number[] => {
   return rsi;
 };
 
+const calculateATR = (
+  candles: Array<{ high: number; low: number; close: number }>,
+  period: number = 14
+): number[] => {
+  if (candles.length < period + 1) {
+    return [];
+  }
+
+  const trueRanges: number[] = [];
+
+  // Calculate True Range for each candle
+  for (let i = 1; i < candles.length; i++) {
+    const current = candles[i];
+    const previous = candles[i - 1];
+
+    const tr1 = current.high - current.low;
+    const tr2 = Math.abs(current.high - previous.close);
+    const tr3 = Math.abs(current.low - previous.close);
+
+    const trueRange = Math.max(tr1, tr2, tr3);
+    trueRanges.push(trueRange);
+  }
+
+  // Calculate ATR as SMA of True Range
+  const atr: number[] = [];
+  for (let i = period - 1; i < trueRanges.length; i++) {
+    const sum = trueRanges
+      .slice(i - period + 1, i + 1)
+      .reduce((a, b) => a + b, 0);
+    atr.push(sum / period);
+  }
+
+  return atr;
+};
+
+const calculateSuperTrend = (
+  candles: Array<{ high: number; low: number; close: number }>,
+  period: number = 10,
+  multiplier: number = 3.0
+): Array<{ value: number; trend: "up" | "down" }> => {
+  if (candles.length < period + 1) {
+    return [];
+  }
+
+  // Calculate ATR first
+  const atrValues = calculateATR(candles, period);
+
+  if (atrValues.length === 0) {
+    return [];
+  }
+
+  const superTrend: Array<{ value: number; trend: "up" | "down" }> = [];
+
+  // Calculate HL2 (High + Low) / 2 for each candle
+  const hl2: number[] = candles.map((c) => (c.high + c.low) / 2);
+
+  // Basic Upper and Lower Bands
+  const basicUpperBand: number[] = [];
+  const basicLowerBand: number[] = [];
+
+  // Start from index where ATR values begin (period + 1)
+  const startIndex = period + 1;
+
+  for (let i = startIndex; i < candles.length; i++) {
+    const atrIndex = i - startIndex;
+    if (atrIndex >= atrValues.length) break;
+
+    basicUpperBand.push(hl2[i] + multiplier * atrValues[atrIndex]);
+    basicLowerBand.push(hl2[i] - multiplier * atrValues[atrIndex]);
+  }
+
+  // Final Upper and Lower Bands (with trailing stop logic)
+  const finalUpperBand: number[] = [];
+  const finalLowerBand: number[] = [];
+
+  // Initialize first values
+  if (basicUpperBand.length > 0) {
+    finalUpperBand.push(basicUpperBand[0]);
+    finalLowerBand.push(basicLowerBand[0]);
+  }
+
+  // Calculate final bands with trailing stop logic
+  for (let i = 1; i < basicUpperBand.length; i++) {
+    const prevCandleIndex = startIndex + i - 1;
+
+    // Final Upper Band
+    const prevFinalUpper = finalUpperBand[i - 1];
+    const currentBasicUpper = basicUpperBand[i];
+    const prevClose = candles[prevCandleIndex].close;
+
+    if (currentBasicUpper < prevFinalUpper || prevClose > prevFinalUpper) {
+      finalUpperBand.push(currentBasicUpper);
+    } else {
+      finalUpperBand.push(prevFinalUpper);
+    }
+
+    // Final Lower Band
+    const prevFinalLower = finalLowerBand[i - 1];
+    const currentBasicLower = basicLowerBand[i];
+
+    if (currentBasicLower > prevFinalLower || prevClose < prevFinalLower) {
+      finalLowerBand.push(currentBasicLower);
+    } else {
+      finalLowerBand.push(prevFinalLower);
+    }
+  }
+
+  // Calculate SuperTrend values and trend direction
+  for (let i = 0; i < finalUpperBand.length; i++) {
+    const candleIndex = startIndex + i;
+    const close = candles[candleIndex].close;
+    const finalUpper = finalUpperBand[i];
+    const finalLower = finalLowerBand[i];
+
+    // Determine trend and SuperTrend value
+    if (i === 0) {
+      // First value: use previous close to determine trend
+      const prevClose = candles[candleIndex - 1].close;
+      if (prevClose > finalUpper) {
+        superTrend.push({ value: finalLower, trend: "up" });
+      } else {
+        superTrend.push({ value: finalUpper, trend: "down" });
+      }
+    } else {
+      // Use previous SuperTrend to determine current trend
+      const prevSuperTrend = superTrend[i - 1];
+      let currentTrend: "up" | "down";
+      let currentValue: number;
+
+      if (prevSuperTrend.trend === "up" && close < finalLower) {
+        currentTrend = "down";
+        currentValue = finalUpper;
+      } else if (prevSuperTrend.trend === "down" && close > finalUpper) {
+        currentTrend = "up";
+        currentValue = finalLower;
+      } else {
+        // Trend continues
+        currentTrend = prevSuperTrend.trend;
+        currentValue = prevSuperTrend.trend === "up" ? finalLower : finalUpper;
+      }
+
+      superTrend.push({ value: currentValue, trend: currentTrend });
+    }
+  }
+
+  return superTrend;
+};
+
 const calculateMACD = (
   prices: number[],
   fastPeriod: number = 12,
@@ -210,6 +360,8 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     bollingerBands: false,
     rsi: false,
     macd: false,
+    atr: false,
+    superTrend: false,
   });
   const [strategySignals, setStrategySignals] = useState<any[]>([]);
   const [activeStrategy, setActiveStrategy] = useState<any | null>(null);
@@ -245,7 +397,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           theme === "dark"
             ? "rgba(255, 255, 255, 0.05)"
             : "rgba(0, 0, 0, 0.05)",
-        text: "TradingView-Pro",
+        text: "SimpleTrading-Pro",
       },
       grid: {
         vertLines: {
@@ -639,6 +791,122 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
       histogramSeries.setData(histogramData);
       // Note: histogram is a different series type, stored separately
+    }
+
+    // ATR Indicator - Displayed as bands around close price (Close ± ATR)
+    if (indicators.atr && data.candles.length >= 15) {
+      const atrValues = calculateATR(data.candles, 14);
+
+      // Upper band: Close + ATR
+      const atrUpperSeries = chart.addLineSeries({
+        color: "#00BCD4",
+        lineWidth: 1,
+        title: "ATR Upper",
+        lineStyle: LineStyle.Dashed,
+      });
+
+      // Lower band: Close - ATR
+      const atrLowerSeries = chart.addLineSeries({
+        color: "#00BCD4",
+        lineWidth: 1,
+        title: "ATR Lower",
+        lineStyle: LineStyle.Dashed,
+      });
+
+      // Calculate bands: Close price ± ATR
+      const atrUpperData = atrValues
+        .map((atr, i) => {
+          const candleIndex = i + 14; // First ATR aligns with candle index 14
+          if (candleIndex >= data.candles.length) return null;
+          return {
+            time: data.candles[candleIndex].time as Time,
+            value: data.candles[candleIndex].close + atr,
+          };
+        })
+        .filter((item): item is { time: Time; value: number } => item !== null);
+
+      const atrLowerData = atrValues
+        .map((atr, i) => {
+          const candleIndex = i + 14;
+          if (candleIndex >= data.candles.length) return null;
+          return {
+            time: data.candles[candleIndex].time as Time,
+            value: data.candles[candleIndex].close - atr,
+          };
+        })
+        .filter((item): item is { time: Time; value: number } => item !== null);
+
+      atrUpperSeries.setData(atrUpperData);
+      atrLowerSeries.setData(atrLowerData);
+
+      indicatorSeriesRefs.current.set("atr_upper", atrUpperSeries);
+      indicatorSeriesRefs.current.set("atr_lower", atrLowerSeries);
+    }
+
+    // SuperTrend Indicator
+    if (indicators.superTrend && data.candles.length >= 12) {
+      const superTrendData = calculateSuperTrend(data.candles, 10, 3.0);
+
+      if (superTrendData.length > 0) {
+        // Create two series: one for uptrend (green) and one for downtrend (red)
+        const superTrendUpSeries = chart.addLineSeries({
+          color: "#26a69a",
+          lineWidth: 2,
+          title: "SuperTrend (Up)",
+        });
+
+        const superTrendDownSeries = chart.addLineSeries({
+          color: "#ef5350",
+          lineWidth: 2,
+          title: "SuperTrend (Down)",
+        });
+
+        // Calculate start index (period + 1 for ATR calculation)
+        const startIndex = 11; // period (10) + 1
+
+        // Separate data by trend - build continuous segments
+        const upTrendData: Array<{ time: Time; value: number }> = [];
+        const downTrendData: Array<{ time: Time; value: number }> = [];
+
+        let currentTrend: "up" | "down" | null = null;
+
+        superTrendData.forEach((st, i) => {
+          const candleIndex = startIndex + i;
+          if (candleIndex >= data.candles.length) return;
+
+          const dataPoint = {
+            time: data.candles[candleIndex].time as Time,
+            value: st.value,
+          };
+
+          // If trend changes, break the previous segment
+          if (currentTrend !== null && currentTrend !== st.trend) {
+            // Trend changed - we'll handle this by creating separate segments
+            // For now, just switch to the new trend
+          }
+
+          if (st.trend === "up") {
+            upTrendData.push(dataPoint);
+            // Don't add to downTrendData to avoid overlapping
+          } else {
+            downTrendData.push(dataPoint);
+            // Don't add to upTrendData to avoid overlapping
+          }
+
+          currentTrend = st.trend;
+        });
+
+        // Set data for both series
+        // Note: Lightweight Charts will automatically handle gaps
+        superTrendUpSeries.setData(upTrendData);
+        superTrendDownSeries.setData(downTrendData);
+
+        indicatorSeriesRefs.current.set("superTrend_up", superTrendUpSeries);
+        indicatorSeriesRefs.current.set(
+          "superTrend_down",
+          superTrendDownSeries
+        );
+      }
     }
 
     // Add markers (Resonance.ai alerts + strategy signals)
@@ -1206,6 +1474,32 @@ export const TradingChart: React.FC<TradingChartProps> = ({
               />
               <span className="text-sm">MACD</span>
             </label>
+            <label
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.atr}
+                onChange={() => toggleIndicator("atr")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
+              />
+              <span className="text-sm">ATR (14)</span>
+            </label>
+            <label
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                theme === "dark" ? "text-dark-text-secondary" : "text-gray-900"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={indicators.superTrend}
+                onChange={() => toggleIndicator("superTrend")}
+                className="w-4 h-4 cursor-pointer accent-dark-accent-blue"
+              />
+              <span className="text-sm">SuperTrend</span>
+            </label>
           </div>
         )}
 
@@ -1557,6 +1851,24 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                 className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
               >
                 {indicators.macd ? "✓" : "○"} MACD
+              </div>
+              <div
+                onClick={() => {
+                  toggleIndicator("atr");
+                  closeContextMenu();
+                }}
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
+              >
+                {indicators.atr ? "✓" : "○"} ATR (14)
+              </div>
+              <div
+                onClick={() => {
+                  toggleIndicator("superTrend");
+                  closeContextMenu();
+                }}
+                className="px-4 py-2 cursor-pointer text-dark-text-secondary text-sm hover:bg-dark-bg-tertiary transition-colors"
+              >
+                {indicators.superTrend ? "✓" : "○"} SuperTrend
               </div>
             </div>
 

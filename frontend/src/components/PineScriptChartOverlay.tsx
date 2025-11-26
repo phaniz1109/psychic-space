@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { createChart, IChartApi, ISeriesApi } from 'lightweight-charts';
+import React, { useEffect, useRef } from "react";
+import { createChart, IChartApi, ISeriesApi } from "lightweight-charts";
 
 interface ExecutionResult {
   orders?: Array<{
@@ -32,11 +32,11 @@ export const PineScriptChartOverlay: React.FC<Props> = ({
   chartData,
   executionResult,
   width = 800,
-  height = 400
+  height = 400,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const candlestickSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const candlestickSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   useEffect(() => {
@@ -48,77 +48,90 @@ export const PineScriptChartOverlay: React.FC<Props> = ({
 
       // Initialize chart
       const chart = createChart(chartContainerRef.current, {
-      width,
-      height,
-      layout: {
-        background: { color: '#ffffff' },
-        textColor: '#333',
-      },
-      grid: {
-        vertLines: { color: '#e1e1e1' },
-        horzLines: { color: '#e1e1e1' },
-      },
-      timeScale: {
-        timeVisible: true,
-        secondsVisible: false,
-      },
-    });
-
-    chartRef.current = chart;
-
-    // Add candlestick series
-    const candlestickSeries = chart.addCandlestickSeries({
-      upColor: '#26a69a',
-      downColor: '#ef5350',
-      borderVisible: false,
-      wickUpColor: '#26a69a',
-      wickDownColor: '#ef5350',
-    });
-
-    candlestickSeriesRef.current = candlestickSeries;
-
-    // Set chart data (convert time to Time type)
-    const formattedChartData = chartData.map(candle => ({
-      ...candle,
-      time: candle.time as any, // TradingView accepts unix timestamp
-    }));
-    candlestickSeries.setData(formattedChartData);
-
-    // Add order markers
-    if (executionResult.orders && executionResult.orders.length > 0) {
-      const markers = executionResult.orders.map(order => {
-        const isLong = order.direction?.toLowerCase() === 'long' || order.type === 'entry';
-        return {
-          time: order.time,
-          position: isLong ? 'belowBar' : 'aboveBar',
-          color: isLong ? '#26a69a' : '#ef5350',
-          shape: isLong ? 'arrowUp' : 'arrowDown',
-          text: `${order.type} ${order.direction || ''} @ ${order.price?.toFixed(2)}`,
-        };
-      }) as any[];
-
-      candlestickSeries.setMarkers(markers);
-    }
-
-    // Add indicator overlays
-    if (executionResult.indicators) {
-      Object.entries(executionResult.indicators).forEach(([name, values], index) => {
-        if (Array.isArray(values) && values.length === chartData.length) {
-          const lineSeries = chart.addLineSeries({
-            color: getIndicatorColor(index),
-            lineWidth: 2,
-            title: name,
-          });
-
-          const lineData = chartData.map((candle, i) => ({
-            time: candle.time as any, // TradingView accepts unix timestamp
-            value: values[i],
-          })).filter(d => !isNaN(d.value) && d.value !== null);
-
-          lineSeries.setData(lineData);
-        }
+        width,
+        height,
+        layout: {
+          background: { color: "#ffffff" },
+          textColor: "#333",
+        },
+        grid: {
+          vertLines: { color: "#e1e1e1" },
+          horzLines: { color: "#e1e1e1" },
+        },
+        timeScale: {
+          timeVisible: true,
+          secondsVisible: false,
+        },
       });
-    }
+
+      chartRef.current = chart;
+
+      // Add candlestick series
+      const candlestickSeries = chart.addCandlestickSeries({
+        upColor: "#26a69a",
+        downColor: "#ef5350",
+        borderVisible: false,
+        wickUpColor: "#26a69a",
+        wickDownColor: "#ef5350",
+      });
+
+      candlestickSeriesRef.current = candlestickSeries;
+
+      // Set chart data (convert time to Time type)
+      const formattedChartData = chartData.map((candle) => ({
+        ...candle,
+        time: candle.time as any, // TradingView accepts unix timestamp
+      }));
+      candlestickSeries.setData(formattedChartData);
+
+      // Add order markers
+      if (executionResult.orders && executionResult.orders.length > 0) {
+        const markers = executionResult.orders.map((order) => {
+          const isLong =
+            order.direction?.toLowerCase() === "long" || order.type === "entry";
+          return {
+            time: order.time,
+            position: isLong ? "belowBar" : "aboveBar",
+            color: isLong ? "#26a69a" : "#ef5350",
+            shape: isLong ? "arrowUp" : "arrowDown",
+            text: `${order.type} ${
+              order.direction || ""
+            } @ ${order.price?.toFixed(2)}`,
+          };
+        }) as any[];
+
+        candlestickSeries.setMarkers(markers);
+      }
+
+      // Add indicator overlays
+      if (executionResult.indicators) {
+        Object.entries(executionResult.indicators).forEach(
+          ([name, values], index) => {
+            if (Array.isArray(values) && values.length > 0) {
+              const lineSeries = chart.addLineSeries({
+                color: getIndicatorColor(index),
+                lineWidth: 2,
+                title: name,
+              });
+
+              const lineData = chartData
+                .slice(0, Math.min(chartData.length, values.length))
+                .map((candle, i) => ({
+                  time: candle.time as any, // TradingView accepts unix timestamp
+                  value: values[i],
+                }))
+                .filter(
+                  (d) =>
+                    d.value !== null && d.value !== undefined && !isNaN(d.value)
+                ); // Only filter truly invalid values
+
+              if (lineData.length > 0) {
+                lineSeries.setData(lineData);
+              }
+            }
+          }
+        );
+      }
 
       // Fit content
       chart.timeScale().fitContent();
@@ -130,12 +143,14 @@ export const PineScriptChartOverlay: React.FC<Props> = ({
             chart.remove();
           }
         } catch (error) {
-          console.error('Error removing chart:', error);
+          console.error("Error removing chart:", error);
         }
       };
     } catch (error) {
-      console.error('Error creating chart:', error);
-      setError(error instanceof Error ? error.message : 'Failed to create chart');
+      console.error("Error creating chart:", error);
+      setError(
+        error instanceof Error ? error.message : "Failed to create chart"
+      );
     }
   }, [chartData, executionResult, width, height]);
 
@@ -143,27 +158,39 @@ export const PineScriptChartOverlay: React.FC<Props> = ({
     <div>
       <h3>Strategy Visualization</h3>
       {error && (
-        <div style={{ color: 'red', padding: '10px', marginBottom: '10px', backgroundColor: '#ffebee', borderRadius: '4px' }}>
+        <div
+          style={{
+            color: "red",
+            padding: "10px",
+            marginBottom: "10px",
+            backgroundColor: "#ffebee",
+            borderRadius: "4px",
+          }}
+        >
           Error: {error}
         </div>
       )}
       <div ref={chartContainerRef} />
 
       {/* Legend */}
-      <div style={{ marginTop: '10px', fontSize: '12px' }}>
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-          {executionResult.indicators && Object.keys(executionResult.indicators).map((name, index) => (
-            <div key={name} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      <div style={{ marginTop: "10px", fontSize: "12px" }}>
+        <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+          {executionResult.indicators &&
+            Object.keys(executionResult.indicators).map((name, index) => (
               <div
-                style={{
-                  width: '20px',
-                  height: '3px',
-                  backgroundColor: getIndicatorColor(index),
-                }}
-              />
-              <span>{name}</span>
-            </div>
-          ))}
+                key={name}
+                style={{ display: "flex", alignItems: "center", gap: "6px" }}
+              >
+                <div
+                  style={{
+                    width: "20px",
+                    height: "3px",
+                    backgroundColor: getIndicatorColor(index),
+                  }}
+                />
+                <span>{name}</span>
+              </div>
+            ))}
         </div>
       </div>
     </div>
@@ -172,14 +199,14 @@ export const PineScriptChartOverlay: React.FC<Props> = ({
 
 function getIndicatorColor(index: number): string {
   const colors = [
-    '#2196F3', // Blue
-    '#FF9800', // Orange
-    '#9C27B0', // Purple
-    '#4CAF50', // Green
-    '#F44336', // Red
-    '#00BCD4', // Cyan
-    '#FFEB3B', // Yellow
-    '#795548', // Brown
+    "#2196F3", // Blue
+    "#FF9800", // Orange
+    "#9C27B0", // Purple
+    "#4CAF50", // Green
+    "#F44336", // Red
+    "#00BCD4", // Cyan
+    "#FFEB3B", // Yellow
+    "#795548", // Brown
   ];
   return colors[index % colors.length];
 }

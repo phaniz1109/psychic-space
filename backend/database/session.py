@@ -9,7 +9,7 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 # Database URL - defaults to SQLite in project root
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./marketforge.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./simpletrading.db")
 
 # Create engine with connection pooling
 engine = create_engine(

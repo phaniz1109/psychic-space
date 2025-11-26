@@ -7,7 +7,6 @@ import builtins as _builtins
 import numpy as np
 import pandas as pd
 
-
 @dataclass
 class Order:
     id: str
@@ -25,6 +24,37 @@ class Strategy:
         self.df = df
         self.orders: List[Order] = []
         self.positions: Dict[str, float] = {}
+        self.indicators: Dict[str, List[float]] = {}  # Track plotted indicators
+        self._plot_counter = 0  # Auto-generate names for unnamed plots
+    
+    def plot(self, series, label=None, color=None, linewidth=None):
+        """Plot method that captures indicator values for frontend visualization"""
+        from .plotting import plot
+        # Store indicator values
+        import pandas as pd
+        import numpy as np
+        
+        # Convert series to list of floats for JSON serialization
+        # Handle NaN values by converting to None (JSON null)
+        if isinstance(series, pd.Series):
+            values = series.tolist()
+        elif isinstance(series, np.ndarray):
+            values = series.tolist()
+        elif isinstance(series, (list, tuple)):
+            values = list(series)
+        else:
+            values = [float(x) for x in series] if hasattr(series, '__iter__') else [float(series)]
+        
+        # Convert NaN/None to None for JSON serialization
+        values = [None if (isinstance(v, float) and (np.isnan(v) or np.isinf(v))) else v for v in values]
+        
+        # Use label or generate auto-name
+        indicator_name = label if label else f"indicator_{self._plot_counter}"
+        self._plot_counter += 1
+        self.indicators[indicator_name] = values
+        
+        # Call the actual plot function
+        return plot(series, label=label, color=color, linewidth=linewidth)
 
     def entry(self, id: str, direction: str, qty: float, price: Optional[float] = None):
         self.orders.append(Order(id=id, direction=direction, qty=float(qty), price=price))
@@ -134,18 +164,33 @@ def execute_translated_code(code_str: str, df: pd.DataFrame) -> Dict[str, Any]:
         'pd': pd,
         'talib': talib,
         'Strategy': Strategy,
-        'plot': plot,
+        'plot': plot,  # Keep plot for backward compatibility
         'color': color,
     })
+
     # Execute code to define the TranslatedStrategy class
     exec(code_str, exec_globals, exec_locals)
+    print("----------------exec_locals---------------------")
+    print(exec_locals)
+    print("----------------exec_globals---------------------")
+    print(exec_globals)
+    print("-------------------------------------")  
     StrategyClass = exec_locals.get('TranslatedStrategy') or exec_globals.get('TranslatedStrategy')
     if StrategyClass is None:
         raise RuntimeError('Translated code did not define TranslatedStrategy')
     instance = StrategyClass(df)
-    
+
     result = instance.run()
-    
+    result['indicators']= instance.indicators
+    # length = 3
+    # sma_test_value = pd.Series(talib.SMA((df['close']).values, timeperiod=int(length)), index=df.index)
+    # instance.plot(sma_test_value, label="SMA", color=color.value, linewidth=2)
+    # return {
+    #     'orders': instance.orders,
+    #     'positions': instance.positions,
+    #     'indicators': instance.indicators,
+    # }
+  
     return result
 
 

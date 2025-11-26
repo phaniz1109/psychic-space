@@ -51,7 +51,8 @@ def _translate_line(line: str, pine_lineno: int | None = None) -> List[str]:
     if s.startswith("plot("):
         inner = s[s.find("(") + 1 : s.rfind(")")]
         expr = replace_logicals(replace_math(replace_builtins(inner)))
-        code.append(f"{prefix}plot({expr})")
+        # Use self.plot() to capture indicator values
+        code.append(f"{prefix}self.plot({expr})")
         return code
 
     # Assignments including ta.*

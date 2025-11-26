@@ -176,12 +176,12 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
           </span>
         )}
         {enableML && (
-          <span className="px-3 py-1 rounded text-xs font-medium bg-green-500/20 text-green-400">
+          <span className="px-3 py-3 rounded text-xs font-medium bg-green-500/20 text-green-400">
             🤖 ML Predictions
           </span>
         )}
         {activeStrategyId && (
-          <span className="px-3 py-1 rounded text-xs font-medium bg-purple-500/20 text-purple-400">
+          <span className="px-3 py-3 rounded text-xs font-medium bg-purple-500/20 text-purple-400">
             ⚡ Strategy Active
           </span>
         )}

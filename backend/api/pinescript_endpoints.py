@@ -55,7 +55,7 @@ class ExecutionResponse(BaseModel):
     success: bool
     orders: Optional[List[Dict[str, Any]]] = None
     positions: Optional[List[Dict[str, Any]]] = None
-    indicators: Optional[Dict[str, List[float]]] = None
+    indicators: Optional[Dict[str, List[Optional[float]]]] = None
     error: Optional[str] = None
     debug: Optional[Dict[str, Any]] = None  # Debug information for step-by-step tracking
 
@@ -115,7 +115,6 @@ async def execute_pinescript(request: PineScriptExecuteRequest):
             include_alerts=False,
             include_ml=False
         )
-
         # 3. Convert to DataFrame
         candles_list = chart_data.candles
         
@@ -143,6 +142,7 @@ async def execute_pinescript(request: PineScriptExecuteRequest):
             # Convert to numeric, handling any string values
             df[col] = pd.to_numeric(df[col], errors='coerce')
         # 4. Execute translated code
+
         result = execute_translated_code(python_code, df)
 
         # 5. Format response
