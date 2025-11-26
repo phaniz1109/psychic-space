@@ -15,6 +15,7 @@ import { PaperTradingPanel } from "./components/PaperTradingPanel";
 import { StrategyEditor } from "./components/StrategyEditor";
 import { PineScriptEditor } from "./components/PineScriptEditor";
 import { ControlPanel } from "./components/ControlPanel";
+import { Header } from "./components/Header";
 
 const queryClient = new QueryClient();
 
@@ -43,14 +44,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen flex flex-col bg-dark-bg-primary">
-        <header className="px-8 py-6 bg-dark-bg-secondary border-b border-dark-border-primary">
-          <h1 className="text-3xl font-semibold text-dark-text-primary mb-1">
-            SimpleTrading-Pro
-          </h1>
-          <p className="text-sm text-dark-text-tertiary">
-            Advanced Financial Visualization Platform
-          </p>
-        </header>
+        <Header />
 
         <main className="flex-1 p-8">
           <ControlPanel
