@@ -28,7 +28,7 @@ export function Header({
         <div className="flex items-center gap-12">
           <div>
             <h1 className="text-3xl font-semibold text-dark-text-primary mb-1">
-              SimpleTrading-Pro
+              UserTrading
             </h1>
             <p className="text-sm text-dark-text-tertiary">
               Advanced Financial Visualization Platform

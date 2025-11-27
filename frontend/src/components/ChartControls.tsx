@@ -114,21 +114,17 @@ export const ChartControls: React.FC<ChartControlsProps> = ({
         <label className="text-sm font-medium text-dark-text-tertiary">
           Timeframe:
         </label>
-        <div className="flex gap-1">
+        <select
+          value={timeframe}
+          onChange={(e) => onTimeframeChange(e.target.value)}
+          className="px-3 py-1 bg-dark-bg-tertiary border border-dark-border-secondary rounded text-dark-text-secondary text-sm cursor-pointer hover:bg-dark-bg-hover transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent-blue"
+        >
           {TIMEFRAMES.map((tf) => (
-            <button
-              key={tf.value}
-              className={`px-3 py-1 text-xs font-medium rounded transition-all ${
-                timeframe === tf.value
-                  ? "bg-dark-accent-blue text-white border border-dark-accent-blue"
-                  : "bg-dark-bg-tertiary text-dark-text-secondary border border-dark-border-secondary hover:bg-dark-bg-hover"
-              }`}
-              onClick={() => onTimeframeChange(tf.value)}
-            >
+            <option key={tf.value} value={tf.value}>
               {tf.label}
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
       </div>
 
       <div className="flex items-center gap-2">

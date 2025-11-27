@@ -1,13 +1,13 @@
 #!/bin/bash
 #
-# MarketForge Pro - Windows Installer Build Script
+# UserTrading - Windows Installer Build Script
 # Creates Windows installer with embedded Python runtime
 #
 
 set -e
 
 echo "================================================"
-echo "  MarketForge Pro - Windows Build Script"
+echo "  UserTrading - Windows Build Script"
 echo "================================================"
 echo ""
 

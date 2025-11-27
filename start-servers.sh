@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# MarketForge Pro - Development Server Launcher
+# UserTrading - Development Server Launcher
 # Starts both backend (FastAPI) and frontend (Vite) servers
 #
 
@@ -8,7 +8,7 @@
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$SCRIPT_DIR"
 
-echo "Starting MarketForge Pro from: $SCRIPT_DIR"
+echo "Starting UserTrading from: $SCRIPT_DIR"
 
 # Kill any existing processes
 echo "Stopping existing servers..."
@@ -47,7 +47,7 @@ fi
 
 echo ""
 echo "================================================"
-echo "     MARKETFORGE PRO - SERVERS STARTED"
+echo "     UserTrading - SERVERS STARTED"
 echo "================================================"
 echo ""
 echo "Backend PID: $BACKEND_PID (port 8000)"

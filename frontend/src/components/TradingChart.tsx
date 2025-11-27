@@ -397,7 +397,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           theme === "dark"
             ? "rgba(255, 255, 255, 0.05)"
             : "rgba(0, 0, 0, 0.05)",
-        text: "SimpleTrading-Pro",
+        text: "UserTrading",
       },
       grid: {
         vertLines: {
@@ -1892,12 +1892,12 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         )}
 
         {/* Mock Data Warning Banner */}
-        {(data as any)?._isMock && (
+        {/* {(data as any)?._isMock && (
           <div className="absolute top-2.5 right-2.5 bg-orange-500/90 text-white px-4 py-2 rounded-lg text-sm font-medium z-[1001] shadow-lg flex items-center gap-2">
             <span>⚠️</span>
             <span>Using Mock Data (Backend Unavailable)</span>
           </div>
-        )}
+        )} */}
 
         <div className="absolute bottom-2 left-2 flex gap-3 text-xs text-dark-text-tertiary">
           <span>Source: {data?.source || currentSource}</span>

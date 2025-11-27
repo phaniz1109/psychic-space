@@ -1,22 +1,25 @@
-# Pine Script Integration - MarketForge Pro
+# Pine Script Integration - UserTrading
 
 ## Overview
 
-MarketForge Pro now includes **pine2py** integration, allowing users to write, translate, and execute TradingView Pine Script strategies directly within the platform.
+UserTrading now includes **pine2py** integration, allowing users to write, translate, and execute TradingView Pine Script strategies directly within the platform.
 
 ## Features
 
 ### 1. Pine Script Translation
+
 - Translate Pine Script v5/v6 to executable Python code
 - Support for indicators and strategies
 - Real-time syntax validation
 
 ### 2. Strategy Execution
+
 - Execute translated strategies on historical market data
 - Backtest against multiple timeframes and symbols
 - View detailed execution results
 
 ### 3. Visualization
+
 - Interactive chart with strategy overlays
 - Order markers (entry/exit points)
 - Indicator plots with custom colors
@@ -25,10 +28,12 @@ MarketForge Pro now includes **pine2py** integration, allowing users to write, t
 ## Supported Pine Script Features
 
 ### Built-in Variables
+
 - `close`, `open`, `high`, `low`, `volume`
 - `time`, `bar_index`, `na`
 
 ### Technical Indicators
+
 - `ta.sma` - Simple Moving Average
 - `ta.ema` - Exponential Moving Average
 - `ta.rsi` - Relative Strength Index
@@ -37,25 +42,30 @@ MarketForge Pro now includes **pine2py** integration, allowing users to write, t
 - `ta.crossunder` - Crossunder detection
 
 ### Strategy Functions
+
 - `strategy.entry` - Enter position
 - `strategy.exit` - Exit position with conditions
 - `strategy.close` - Close position
 
 ### Input Functions
+
 - `input.int` - Integer input
 - `input.float` - Float input
 - `input.bool` - Boolean input
 - `input.string` - String input
 
 ### Plotting
+
 - `plot()` - Plot values on chart
 
 ## API Endpoints
 
 ### POST `/api/pinescript/translate`
+
 Translate Pine Script to Python code
 
 **Request:**
+
 ```json
 {
   "code": "//@version=5\nindicator(\"SMA\")\nplot(ta.sma(close, 14))"
@@ -63,6 +73,7 @@ Translate Pine Script to Python code
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -71,9 +82,11 @@ Translate Pine Script to Python code
 ```
 
 ### POST `/api/pinescript/execute`
+
 Execute Pine Script strategy on historical data
 
 **Request:**
+
 ```json
 {
   "code": "//@version=5\nstrategy(\"SMA Cross\")\n...",
@@ -84,6 +97,7 @@ Execute Pine Script strategy on historical data
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -94,9 +108,11 @@ Execute Pine Script strategy on historical data
 ```
 
 ### POST `/api/pinescript/validate`
+
 Validate Pine Script syntax
 
 **Request:**
+
 ```json
 {
   "code": "//@version=5\nindicator(\"Test\")\n..."
@@ -104,6 +120,7 @@ Validate Pine Script syntax
 ```
 
 **Response:**
+
 ```json
 {
   "valid": true,
@@ -112,9 +129,11 @@ Validate Pine Script syntax
 ```
 
 ### GET `/api/pinescript/examples`
+
 Get example Pine Script strategies
 
 **Response:**
+
 ```json
 {
   "examples": [
@@ -128,13 +147,14 @@ Get example Pine Script strategies
 ```
 
 ### GET `/api/pinescript/supported-functions`
+
 List all supported Pine Script functions
 
 ## Frontend Usage
 
 ### Enable Pine Script Editor
 
-1. Open MarketForge Pro
+1. Open UserTrading
 2. Check the "Pine Script Editor" checkbox in the controls panel
 3. The Pine Script editor will appear below
 
@@ -272,12 +292,14 @@ Frontend runs on: http://localhost:3000
 ## Limitations
 
 ### Current Limitations
+
 - No multi-timeframe analysis support yet
 - Limited to single-asset strategies
 - No alert() function support
 - Strategy tester metrics not yet implemented
 
 ### Planned Enhancements
+
 - [ ] Real-time strategy execution
 - [ ] Multi-symbol strategies
 - [ ] Portfolio backtesting
@@ -288,21 +310,25 @@ Frontend runs on: http://localhost:3000
 ## Troubleshooting
 
 ### TA-Lib Import Error
+
 ```
 ImportError: cannot import name 'talib'
 ```
 
 **Solution**: Install system TA-Lib library:
+
 - macOS: `brew install ta-lib`
 - Ubuntu: `sudo apt-get install ta-lib`
 - Then: `pip install ta-lib`
 
 ### Translation Errors
+
 - Ensure Pine Script version is v5 or v6 (`//@version=5`)
 - Check for unsupported functions in error message
 - Refer to `/api/pinescript/supported-functions` for full list
 
 ### Execution Fails
+
 - Verify symbol exists in data source
 - Check timeframe is supported (1m, 5m, 15m, 1h, 4h, 1d)
 - Ensure sufficient historical data (limit >= 100)
@@ -366,10 +392,10 @@ To add new Pine Script functions:
 - [TradingView Pine Script v5 Reference](https://www.tradingview.com/pine-script-reference/v5/)
 - [TA-Lib Documentation](https://ta-lib.org/)
 - [pine2py Library](../pine2py/)
-- [MarketForge Pro Docs](./README.md)
+- [UserTrading Docs](./README.md)
 
 ---
 
 **Integration Complete! 🎉**
 
-The pine2py library is now fully integrated into MarketForge Pro, providing powerful Pine Script translation and execution capabilities.
+The pine2py library is now fully integrated into UserTrading, providing powerful Pine Script translation and execution capabilities.

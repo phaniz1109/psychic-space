@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📈 MarketForge Pro
+# 📈 UserTrading
 
 **Advanced Financial Visualization Platform**
 
@@ -26,6 +26,7 @@ Professional trading platform with TradingView integration, Pine Script executio
 <td width="50%">
 
 ### 📊 **Advanced Charting**
+
 - TradingView lightweight charts integration
 - Real-time candlestick data
 - 50+ technical indicators
@@ -33,6 +34,7 @@ Professional trading platform with TradingView integration, Pine Script executio
 - Multi-timeframe analysis
 
 ### 🖥️ **Pine Script Integration**
+
 - Execute Pine Script v5/v6 strategies
 - Built-in code editor with syntax highlighting
 - Real-time strategy backtesting
@@ -40,6 +42,7 @@ Professional trading platform with TradingView integration, Pine Script executio
 - TA-Lib powered indicators
 
 ### 🤖 **AI & Machine Learning**
+
 - PyTorch-based prediction models
 - Reinforcement learning strategies
 - Pattern recognition algorithms
@@ -50,6 +53,7 @@ Professional trading platform with TradingView integration, Pine Script executio
 <td width="50%">
 
 ### 💼 **Multi-Broker Support**
+
 - Kraken, Coinbase, Binance, Gemini
 - Unified API via ccxt library
 - Real-time order execution
@@ -57,6 +61,7 @@ Professional trading platform with TradingView integration, Pine Script executio
 - Rate limiting & error handling
 
 ### 📈 **Paper Trading**
+
 - Risk-free strategy testing
 - Persistent trade history (SQLite/PostgreSQL)
 - P&L tracking
@@ -64,6 +69,7 @@ Professional trading platform with TradingView integration, Pine Script executio
 - Performance analytics
 
 ### 🔔 **Smart Alerts**
+
 - Price movement notifications
 - Strategy signal alerts
 - Resonance.ai scanner integration
@@ -116,21 +122,22 @@ docker-compose up -d
 
 ## 📖 Documentation
 
-| Document | Description |
-|----------|-------------|
-| [Installation Guide](INSTALL.md) | Detailed installation instructions for all platforms |
-| [Quick Start](QUICKSTART.md) | Get started in 5 minutes |
-| [Pine Script Integration](PINESCRIPT_INTEGRATION.md) | Pine Script execution guide |
-| [API Documentation](http://localhost:8000/docs) | Interactive API documentation (Swagger) |
-| [Contributing](CONTRIBUTING.md) | How to contribute to the project |
-| [Security Policy](SECURITY.md) | Security guidelines and vulnerability reporting |
-| [Troubleshooting](TROUBLESHOOTING.md) | Common issues and solutions |
+| Document                                             | Description                                          |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| [Installation Guide](INSTALL.md)                     | Detailed installation instructions for all platforms |
+| [Quick Start](QUICKSTART.md)                         | Get started in 5 minutes                             |
+| [Pine Script Integration](PINESCRIPT_INTEGRATION.md) | Pine Script execution guide                          |
+| [API Documentation](http://localhost:8000/docs)      | Interactive API documentation (Swagger)              |
+| [Contributing](CONTRIBUTING.md)                      | How to contribute to the project                     |
+| [Security Policy](SECURITY.md)                       | Security guidelines and vulnerability reporting      |
+| [Troubleshooting](TROUBLESHOOTING.md)                | Common issues and solutions                          |
 
 ---
 
 ## 💻 Tech Stack
 
 ### Backend
+
 - **FastAPI** - High-performance async Python web framework
 - **Uvicorn** - Lightning-fast ASGI server
 - **SQLAlchemy** - ORM with SQLite/PostgreSQL support
@@ -140,6 +147,7 @@ docker-compose up -d
 - **Stable-Baselines3** - Reinforcement learning algorithms
 
 ### Frontend
+
 - **React 18** - UI framework with hooks
 - **TypeScript** - Type-safe JavaScript
 - **Vite** - Next-generation build tool
@@ -149,11 +157,13 @@ docker-compose up -d
 - **Axios** - HTTP client
 
 ### Desktop App
+
 - **Electron** - Cross-platform desktop framework
 - **electron-builder** - Installer creation
 - **electron-store** - Encrypted local storage
 
 ### DevOps
+
 - **Docker** - Containerization
 - **GitHub Actions** - CI/CD pipeline
 - **pre-commit** - Git hooks for code quality
@@ -185,6 +195,7 @@ plot(slow, color=color.red, title="Slow SMA")
 ```
 
 **Supported Functions:**
+
 - Built-ins: `close`, `open`, `high`, `low`, `volume`, `time`, `bar_index`
 - Indicators: `ta.sma`, `ta.ema`, `ta.rsi`, `ta.macd`, `ta.crossover`, `ta.crossunder`
 - Strategy: `strategy.entry`, `strategy.exit`, `strategy.close`
@@ -363,11 +374,11 @@ See [SECURITY.md](SECURITY.md) for more information.
 
 ## ⚠️ Disclaimer
 
-**MarketForge Pro is a visualization and analysis tool only and does not provide financial advice.**
+**UserTrading is a visualization and analysis tool only and does not provide financial advice.**
 
 Trading and investment in cryptocurrencies and financial instruments carries significant risk of loss. Past performance is not indicative of future results. Always conduct your own research and consult with qualified financial advisors before making investment decisions.
 
-The developers of MarketForge Pro are not responsible for any financial losses incurred while using this software.
+The developers of UserTrading are not responsible for any financial losses incurred while using this software.
 
 ---
 
@@ -379,10 +390,10 @@ The developers of MarketForge Pro are not responsible for any financial losses i
 
 <div align="center">
 
-**Made with ❤️ by the MarketForge Pro Team**
+**Made with ❤️ by the UserTrading Team**
 
 [Website](https://marketforge-pro.com) • [Twitter](https://twitter.com/marketforgepro) • [Discord](https://discord.gg/marketforgepro)
 
-© 2025 MarketForge Pro Team. All rights reserved.
+© 2025 UserTrading Team. All rights reserved.
 
 </div>

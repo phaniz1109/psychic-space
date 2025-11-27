@@ -1,5 +1,5 @@
 """
-Database models for MarketForge Pro
+Database models for UserTrading
 SQLAlchemy ORM models for persistent storage
 """
 

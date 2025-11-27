@@ -1,4 +1,4 @@
-# MarketForge Pro - Production Docker Image
+# UserTrading - Production Docker Image
 # Multi-stage build for optimized image size
 
 # Stage 1: Frontend Build
@@ -45,7 +45,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Stage 3: Production Image
 FROM python:3.11-slim
 
-LABEL maintainer="MarketForge Pro Team"
+LABEL maintainer="UserTrading Team"
 LABEL description="Advanced Financial Visualization Platform"
 
 WORKDIR /app

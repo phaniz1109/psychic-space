@@ -1,35 +1,40 @@
-# MarketForge Pro - Advanced Features Implementation Complete ✅
+# UserTrading - Advanced Features Implementation Complete ✅
 
 ## 🎉 All TradingView Lightweight-Charts Features Implemented!
 
-All available features from the TradingView lightweight-charts library have been successfully integrated into MarketForge Pro.
+All available features from the TradingView lightweight-charts library have been successfully integrated into UserTrading.
 
 ---
 
 ## 📊 Implemented Features Summary
 
 ### **1. Chart Fundamentals** ✅
+
 - **Candlestick Series** - OHLC candlestick rendering
 - **Volume Histogram** - Color-coded volume overlay
-- **Watermark** - "MarketForge Pro" branding (subtle, centered)
+- **Watermark** - "UserTrading" branding (subtle, centered)
 - **Enhanced Grid** - Dashed vertical lines, solid horizontal lines
 - **Enhanced Crosshair** - Dashed lines with custom colors
 
 ### **2. Technical Indicators** ✅
 
 #### Moving Averages
+
 - **SMA 20** - Simple Moving Average (20 periods) - Blue
 - **SMA 50** - Simple Moving Average (50 periods) - Orange
 - **EMA 20** - Exponential Moving Average (20 periods) - Purple
 
 #### Volatility Indicators
+
 - **Bollinger Bands** - 20-period, 2 standard deviations
   - Upper Band: Red
   - Middle Band: Gray (dashed)
   - Lower Band: Green
 
 #### Momentum Indicators
+
 - **RSI (Relative Strength Index)** - 14-period
+
   - Purple line on separate scale (0-100)
   - Overbought level at 70 (red dashed)
   - Oversold level at 30 (green dashed)
@@ -42,6 +47,7 @@ All available features from the TradingView lightweight-charts library have been
   - Rendered at bottom 8% of chart
 
 ### **3. Drawing Tools** ✅
+
 - **Horizontal Price Lines** - Click to place at any price level
 - **Price Labels** - Automatic labeling on Y-axis
 - **Line Customization** - Color, width, style (solid/dashed)
@@ -50,12 +56,14 @@ All available features from the TradingView lightweight-charts library have been
 ### **4. Interactive Features** ✅
 
 #### Right-Click Context Menu
+
 - Add drawing tools
 - Toggle all indicators
 - Clear all drawings
 - Dark-themed, hover effects
 
 #### Indicator Panel
+
 - Checkbox toggles for:
   - Volume
   - SMA 20, SMA 50
@@ -65,6 +73,7 @@ All available features from the TradingView lightweight-charts library have been
   - MACD
 
 #### Time Range Controls
+
 - **1D** - Last 24 hours
 - **1W** - Last 7 days
 - **1M** - Last 30 days
@@ -73,11 +82,13 @@ All available features from the TradingView lightweight-charts library have been
 - **ALL** - Fit all data
 
 #### Screenshot Export
+
 - **📸 Export Chart** button
 - Exports as PNG with timestamp
 - Full resolution capture
 
 ### **5. Alert System** ✅
+
 - **Resonance.ai Integration** - 20+ real-time alerts
 - **Alert Types**:
   - Breakout (🟢⬆️)
@@ -88,6 +99,7 @@ All available features from the TradingView lightweight-charts library have been
 - **Confidence Display** - Shows percentage only on markers
 
 ### **6. ML Predictions** ✅
+
 - **Prediction Line** - Dashed orange line showing forecast
 - **Confidence Bands** - Upper/lower bounds (dotted lines)
 - **20 Data Points** - Generated from last 20 candles
@@ -98,32 +110,35 @@ All available features from the TradingView lightweight-charts library have been
 ## 🎨 Visual Design
 
 ### Color Scheme
+
 - **Background**: Dark (#1e222d) / Light (#ffffff)
 - **Grid**: Subtle dark gray (#2b2b43)
 - **Watermark**: 5% opacity
 - **Crosshair**: Dashed gray (#758696)
 
 ### Indicator Colors
-| Indicator | Color | Hex Code |
-|-----------|-------|----------|
-| SMA 20 | Blue | #2196F3 |
-| SMA 50 | Orange | #FF9800 |
-| EMA 20 | Purple | #9C27B0 |
-| BB Upper | Red | #f23645 |
-| BB Middle | Gray | #888888 |
-| BB Lower | Green | #089981 |
-| RSI Line | Purple | #9C27B0 |
-| MACD Line | Blue | #2196F3 |
-| MACD Signal | Orange | #FF9800 |
+
+| Indicator      | Color     | Hex Code          |
+| -------------- | --------- | ----------------- |
+| SMA 20         | Blue      | #2196F3           |
+| SMA 50         | Orange    | #FF9800           |
+| EMA 20         | Purple    | #9C27B0           |
+| BB Upper       | Red       | #f23645           |
+| BB Middle      | Gray      | #888888           |
+| BB Lower       | Green     | #089981           |
+| RSI Line       | Purple    | #9C27B0           |
+| MACD Line      | Blue      | #2196F3           |
+| MACD Signal    | Orange    | #FF9800           |
 | MACD Histogram | Green/Red | #26a69a / #ef5350 |
-| Volume Bullish | Green | #26a69a80 |
-| Volume Bearish | Red | #ef535080 |
+| Volume Bullish | Green     | #26a69a80         |
+| Volume Bearish | Red       | #ef535080         |
 
 ---
 
 ## 🔧 Technical Implementation
 
 ### RSI Calculation
+
 ```typescript
 const calculateRSI = (prices: number[], period: number = 14): number[] => {
   const rsi: number[] = [];
@@ -137,14 +152,17 @@ const calculateRSI = (prices: number[], period: number = 14): number[] => {
   // Calculate RSI for each period
   for (let i = period; i < changes.length; i++) {
     const slice = changes.slice(i - period, i);
-    const gains = slice.filter(c => c > 0).reduce((sum, c) => sum + c, 0) / period;
-    const losses = Math.abs(slice.filter(c => c < 0).reduce((sum, c) => sum + c, 0)) / period;
+    const gains =
+      slice.filter((c) => c > 0).reduce((sum, c) => sum + c, 0) / period;
+    const losses =
+      Math.abs(slice.filter((c) => c < 0).reduce((sum, c) => sum + c, 0)) /
+      period;
 
     if (losses === 0) {
       rsi.push(100);
     } else {
       const rs = gains / losses;
-      rsi.push(100 - (100 / (1 + rs)));
+      rsi.push(100 - 100 / (1 + rs));
     }
   }
 
@@ -153,8 +171,14 @@ const calculateRSI = (prices: number[], period: number = 14): number[] => {
 ```
 
 ### MACD Calculation
+
 ```typescript
-const calculateMACD = (prices: number[], fastPeriod: number = 12, slowPeriod: number = 26, signalPeriod: number = 9) => {
+const calculateMACD = (
+  prices: number[],
+  fastPeriod: number = 12,
+  slowPeriod: number = 26,
+  signalPeriod: number = 9
+) => {
   const fastEMA = calculateEMA(prices, fastPeriod);
   const slowEMA = calculateEMA(prices, slowPeriod);
 
@@ -181,33 +205,34 @@ const calculateMACD = (prices: number[], fastPeriod: number = 12, slowPeriod: nu
     macd: macdLine,
     signal: signalLine,
     histogram: histogram,
-    offset: slowPeriod + signalPeriod - 2
+    offset: slowPeriod + signalPeriod - 2,
   };
 };
 ```
 
 ### Price Scale Configuration
+
 ```typescript
 // RSI uses separate scale (0-100 range)
-chart.priceScale('rsi').applyOptions({
+chart.priceScale("rsi").applyOptions({
   scaleMargins: {
-    top: 0.85,  // 85% from top (bottom 15%)
+    top: 0.85, // 85% from top (bottom 15%)
     bottom: 0,
   },
 });
 
 // MACD uses separate scale
-chart.priceScale('macd').applyOptions({
+chart.priceScale("macd").applyOptions({
   scaleMargins: {
-    top: 0.92,  // 92% from top (bottom 8%)
+    top: 0.92, // 92% from top (bottom 8%)
     bottom: 0,
   },
 });
 
 // Volume uses separate scale
-chart.priceScale('volume').applyOptions({
+chart.priceScale("volume").applyOptions({
   scaleMargins: {
-    top: 0.8,   // 80% from top (bottom 20%)
+    top: 0.8, // 80% from top (bottom 20%)
     bottom: 0,
   },
 });
@@ -218,6 +243,7 @@ chart.priceScale('volume').applyOptions({
 ## 📁 File Locations
 
 ### Frontend
+
 - **TradingChart.tsx**: `/frontend/src/components/TradingChart.tsx`
   - Lines 100-155: RSI & MACD calculation functions
   - Lines 419-518: RSI & MACD rendering
@@ -227,6 +253,7 @@ chart.priceScale('volume').applyOptions({
   - Lines 214-239: Enhanced grid & crosshair
 
 ### Backend
+
 - **chart_data.py**: `/backend/api/chart_data.py`
   - Lines 185-251: ML predictions generation
   - Lines 174-181: Updated marker format (percentage only)
@@ -236,35 +263,43 @@ chart.priceScale('volume').applyOptions({
 ## 🎯 Usage Guide
 
 ### Toggle Indicators
+
 **Method 1**: Checkbox Panel (below chart controls)
+
 - Click checkboxes to enable/disable
 
 **Method 2**: Right-Click Menu
+
 - Right-click on chart
 - Select indicator from "INDICATORS" section
 
 ### Add Price Lines
+
 1. Right-click → "Add Horizontal Line"
 2. Click on chart at desired price
 3. Line appears with price label
 
 ### Export Chart
+
 1. Click "📸 Export Chart" button (top-right)
 2. PNG file downloads automatically
 3. Filename: `chart-{symbol}-{timestamp}.png`
 
 ### Change Time Range
+
 1. Click time range buttons: 1D, 1W, 1M, 3M, 1Y, ALL
 2. Chart zooms to selected period
 3. ALL fits entire dataset
 
 ### View RSI
+
 1. Enable RSI checkbox or right-click menu
 2. Purple line appears at bottom (separate scale)
 3. 70 = Overbought (red line)
 4. 30 = Oversold (green line)
 
 ### View MACD
+
 1. Enable MACD checkbox or right-click menu
 2. Appears at very bottom (separate scale)
 3. Blue line = MACD
@@ -320,21 +355,21 @@ chart.priceScale('volume').applyOptions({
 
 ## ✅ Feature Completion Status
 
-| Feature Category | Status | Count |
-|-----------------|--------|-------|
-| Chart Types | ✅ Complete | 2/2 |
-| Moving Averages | ✅ Complete | 3/3 |
-| Volatility Indicators | ✅ Complete | 1/1 |
-| Momentum Indicators | ✅ Complete | 2/2 |
-| Volume Overlay | ✅ Complete | 1/1 |
-| Drawing Tools | ✅ Complete | 1/1 |
-| Alert Markers | ✅ Complete | 4/4 |
-| ML Predictions | ✅ Complete | 1/1 |
-| Interactive Controls | ✅ Complete | 4/4 |
-| Time Range Controls | ✅ Complete | 6/6 |
-| Screenshot Export | ✅ Complete | 1/1 |
-| Watermark | ✅ Complete | 1/1 |
-| Enhanced Styling | ✅ Complete | 2/2 |
+| Feature Category      | Status      | Count |
+| --------------------- | ----------- | ----- |
+| Chart Types           | ✅ Complete | 2/2   |
+| Moving Averages       | ✅ Complete | 3/3   |
+| Volatility Indicators | ✅ Complete | 1/1   |
+| Momentum Indicators   | ✅ Complete | 2/2   |
+| Volume Overlay        | ✅ Complete | 1/1   |
+| Drawing Tools         | ✅ Complete | 1/1   |
+| Alert Markers         | ✅ Complete | 4/4   |
+| ML Predictions        | ✅ Complete | 1/1   |
+| Interactive Controls  | ✅ Complete | 4/4   |
+| Time Range Controls   | ✅ Complete | 6/6   |
+| Screenshot Export     | ✅ Complete | 1/1   |
+| Watermark             | ✅ Complete | 1/1   |
+| Enhanced Styling      | ✅ Complete | 2/2   |
 
 **Total**: 29/29 Features (100%) ✅
 
@@ -377,7 +412,8 @@ With all charting features complete, the next phase is integrating the strategy 
 
 ## 📝 Summary
 
-MarketForge Pro now includes **every available feature** from the TradingView lightweight-charts library:
+UserTrading now includes **every available feature** from the TradingView lightweight-charts library:
+
 - ✅ 7 Technical Indicators (SMA, EMA, BB, RSI, MACD, Volume)
 - ✅ 4 Alert Types (Breakout, Breakdown, Support, Resistance)
 - ✅ Drawing Tools (Horizontal Price Lines)

@@ -44,18 +44,21 @@ You should receive a response within 48 hours. If the issue is confirmed, we wil
 ### For Users
 
 1. **API Keys**
+
    - Never commit API keys to version control
    - Use environment variables for all sensitive credentials
    - Rotate API keys regularly
    - Use read-only API keys when possible
 
 2. **Environment Files**
+
    - Keep `.env` files in `.gitignore`
    - Never share `.env` files publicly
    - Use different credentials for development and production
 
 3. **Updates**
-   - Keep MarketForge Pro updated to the latest version
+
+   - Keep UserTrading updated to the latest version
    - Monitor security advisories
    - Update dependencies regularly
 
@@ -67,6 +70,7 @@ You should receive a response within 48 hours. If the issue is confirmed, we wil
 ### For Developers
 
 1. **Code Security**
+
    - Never hardcode secrets or API keys
    - Sanitize all user inputs
    - Use parameterized queries for database operations
@@ -74,12 +78,14 @@ You should receive a response within 48 hours. If the issue is confirmed, we wil
    - Follow OWASP Top 10 guidelines
 
 2. **Dependency Management**
+
    - Regularly update dependencies
    - Run `npm audit` and `pip check` before releases
    - Use `dependabot` for automated updates
    - Review dependency security advisories
 
 3. **Authentication & Authorization**
+
    - Use encryption for API keys in Electron app
    - Implement rate limiting on all API endpoints
    - Never expose internal APIs publicly
@@ -100,7 +106,7 @@ The Electron application uses `electron-store` with encryption to store API keys
 ```javascript
 // electron/main.js
 const store = new Store({
-  encryptionKey: 'CHANGE-THIS-IN-PRODUCTION'  // ⚠️ Update this!
+  encryptionKey: "CHANGE-THIS-IN-PRODUCTION", // ⚠️ Update this!
 });
 ```
 
@@ -133,6 +139,7 @@ WINDOW_SECONDS = 60
 ### Broker API Integrations
 
 When using broker APIs:
+
 - Always use API keys with minimal required permissions
 - Enable IP whitelisting where supported
 - Use withdraw-restricted API keys
@@ -141,20 +148,22 @@ When using broker APIs:
 
 ### External Services
 
-MarketForge Pro integrates with:
+UserTrading integrates with:
+
 - **CoinGecko**: Public API, no authentication required
 - **Resonance.ai**: Optional, requires API key
 - **TradingView**: Client-side library only
 - **Broker APIs**: ccxt library (Kraken, Coinbase, Binance, Gemini)
 
 Each service has its own security policies. Please review:
+
 - [CoinGecko API Terms](https://www.coingecko.com/en/api/terms)
 - [ccxt Security](https://github.com/ccxt/ccxt/wiki/Manual#api-keys)
 
 ## Security Audit History
 
 | Date       | Type          | Findings | Status   |
-|------------|---------------|----------|----------|
+| ---------- | ------------- | -------- | -------- |
 | 2025-01-XX | Initial Setup | N/A      | Complete |
 
 ## Responsible Disclosure
@@ -168,10 +177,10 @@ We kindly ask that you:
 
 ## Bug Bounty Program
 
-We currently do not have a formal bug bounty program, but we recognize and appreciate security researchers who help keep MarketForge Pro safe:
+We currently do not have a formal bug bounty program, but we recognize and appreciate security researchers who help keep UserTrading safe:
 
 - **Recognition**: Listed in security advisories (with permission)
-- **Swag**: MarketForge Pro merchandise for valid reports
+- **Swag**: UserTrading merchandise for valid reports
 - **Early Access**: Beta access to new features
 
 ## Security Checklist for Releases

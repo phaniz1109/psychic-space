@@ -1,5 +1,5 @@
 """
-Database management for MarketForge Pro
+Database management for UserTrading
 Provides SQLite persistence for paper trading and user data
 """
 

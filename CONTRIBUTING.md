@@ -1,6 +1,6 @@
-# Contributing to MarketForge Pro
+# Contributing to UserTrading
 
-Thank you for your interest in contributing to MarketForge Pro! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to UserTrading! This document provides guidelines and instructions for contributing.
 
 ## 📋 Table of Contents
 
@@ -58,6 +58,7 @@ npm run dev
 ## Pull Request Process
 
 1. **Update your fork** with the latest upstream changes:
+
    ```bash
    git fetch upstream
    git rebase upstream/main
@@ -66,6 +67,7 @@ npm run dev
 2. **Make your changes** in a feature branch
 
 3. **Test your changes**:
+
    ```bash
    # Backend tests
    pytest backend/tests/
@@ -80,11 +82,13 @@ npm run dev
 4. **Commit your changes** with a descriptive commit message (see format below)
 
 5. **Push to your fork**:
+
    ```bash
    git push origin feature/your-feature-name
    ```
 
 6. **Open a Pull Request** with:
+
    - Clear description of the changes
    - Link to related issues
    - Screenshots/GIFs for UI changes
@@ -106,6 +110,7 @@ npm run dev
 - Use `pylint` for linting
 
 Example:
+
 ```python
 def calculate_returns(prices: list[float], periods: int = 1) -> list[float]:
     """
@@ -133,6 +138,7 @@ def calculate_returns(prices: list[float], periods: int = 1) -> list[float]:
 - Use ESLint for linting
 
 Example:
+
 ```typescript
 interface ChartData {
   time: string;
@@ -169,6 +175,7 @@ export const TradingChart: React.FC<ChartProps> = ({ symbol, timeframe }) => {
 - Test edge cases and error conditions
 
 Example:
+
 ```python
 def test_calculate_returns_valid_input():
     prices = [100, 105, 102, 108]
@@ -185,12 +192,13 @@ def test_calculate_returns_valid_input():
 - Integration tests for critical workflows
 
 Example:
-```typescript
-import { render, screen } from '@testing-library/react';
-import { TradingChart } from './TradingChart';
 
-describe('TradingChart', () => {
-  it('renders chart with correct symbol', () => {
+```typescript
+import { render, screen } from "@testing-library/react";
+import { TradingChart } from "./TradingChart";
+
+describe("TradingChart", () => {
+  it("renders chart with correct symbol", () => {
     render(<TradingChart symbol="BTC/USD" />);
     expect(screen.getByText(/BTC\/USD/i)).toBeInTheDocument();
   });
@@ -244,6 +252,7 @@ Fixes #456
 We welcome contributions in these areas:
 
 ### High Priority
+
 - [ ] Additional Pine Script functions
 - [ ] More chart indicators
 - [ ] Backtesting engine improvements
@@ -251,6 +260,7 @@ We welcome contributions in these areas:
 - [ ] Performance optimizations
 
 ### Medium Priority
+
 - [ ] Additional broker integrations
 - [ ] Alert notification methods (email, SMS, Discord)
 - [ ] Multi-language support
@@ -258,6 +268,7 @@ We welcome contributions in these areas:
 - [ ] Accessibility (WCAG compliance)
 
 ### Documentation
+
 - [ ] API documentation improvements
 - [ ] Tutorial videos/guides
 - [ ] Example strategies
@@ -273,8 +284,8 @@ If you have questions or need help:
 
 ## License
 
-By contributing to MarketForge Pro, you agree that your contributions will be licensed under the Apache License 2.0.
+By contributing to UserTrading, you agree that your contributions will be licensed under the Apache License 2.0.
 
 ---
 
-Thank you for contributing to MarketForge Pro! 🎉
+Thank you for contributing to UserTrading! 🎉

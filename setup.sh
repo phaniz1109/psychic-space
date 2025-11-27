@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# MarketForge Pro - Automated Setup Script
+# UserTrading - Automated Setup Script
 # This script will install all dependencies, configure the environment,
 # and start the application.
 #
@@ -46,7 +46,7 @@ else
     INTERACTIVE=false
 fi
 
-print_header "MarketForge Pro - Setup & Installation"
+print_header "UserTrading - Setup & Installation"
 
 # Detect OS
 if [[ "$OSTYPE" == "linux-gnu"* ]]; then
@@ -230,7 +230,7 @@ fi
 print_header "✓ Installation Complete!"
 
 echo ""
-print_success "MarketForge Pro is ready to use!"
+print_success "UserTrading is ready to use!"
 echo ""
 print_info "Your configuration:"
 echo "  • Backend API: http://$LOCAL_IP:8000"
@@ -269,7 +269,7 @@ FRONTEND_PID=$!
 sleep 5
 
 echo "================================================"
-echo "MARKETFORGE PRO - SERVERS STARTED"
+echo "UserTrading - SERVERS STARTED"
 echo "================================================"
 echo "Backend PID: $BACKEND_PID (port 8000)"
 echo "Frontend PID: $FRONTEND_PID (port 3000)"

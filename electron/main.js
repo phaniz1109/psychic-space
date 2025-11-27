@@ -1,40 +1,48 @@
 /**
- * MarketForge Pro - Electron Main Process
+ * UserTrading - Electron Main Process
  *
  * Manages the application window, backend server, and system integration
  *
- * Copyright 2025 MarketForge Pro Team
+ * Copyright 2025 UserTrading Team
  * Licensed under the Apache License, Version 2.0
  */
 
-const { app, BrowserWindow, ipcMain, Tray, Menu, dialog, shell } = require('electron');
-const path = require('path');
-const { spawn } = require('child_process');
-const fs = require('fs');
-const Store = require('electron-store');
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  Tray,
+  Menu,
+  dialog,
+  shell,
+} = require("electron");
+const path = require("path");
+const { spawn } = require("child_process");
+const fs = require("fs");
+const Store = require("electron-store");
 
 // Configuration store (encrypted)
 const store = new Store({
-  encryptionKey: 'marketforge-pro-encryption-key-change-in-production'
+  encryptionKey: "marketforge-pro-encryption-key-change-in-production",
 });
 
 let mainWindow = null;
 let backendProcess = null;
 let tray = null;
-const isDev = process.env.NODE_ENV === 'development';
+const isDev = process.env.NODE_ENV === "development";
 
 // Paths
 const BACKEND_PATH = isDev
-  ? path.join(__dirname, '..', 'backend')
-  : path.join(process.resourcesPath, 'backend');
+  ? path.join(__dirname, "..", "backend")
+  : path.join(process.resourcesPath, "backend");
 
 const PYTHON_PATH = isDev
-  ? 'python3'
-  : path.join(process.resourcesPath, 'python', 'python.exe');
+  ? "python3"
+  : path.join(process.resourcesPath, "python", "python.exe");
 
 const FRONTEND_URL = isDev
-  ? 'http://localhost:3000'
-  : `file://${path.join(__dirname, '..', 'dist', 'index.html')}`;
+  ? "http://localhost:3000"
+  : `file://${path.join(__dirname, "..", "dist", "index.html")}`;
 
 /**
  * Create the main application window
@@ -45,24 +53,24 @@ function createWindow() {
     height: 900,
     minWidth: 1000,
     minHeight: 700,
-    title: 'MarketForge Pro',
-    icon: path.join(__dirname, 'assets', 'icon.png'),
+    title: "UserTrading",
+    icon: path.join(__dirname, "assets", "icon.png"),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, "preload.js"),
       sandbox: false,
-      webSecurity: true
+      webSecurity: true,
     },
-    backgroundColor: '#1a1a1a',
-    show: false // Show after ready-to-show event
+    backgroundColor: "#1a1a1a",
+    show: false, // Show after ready-to-show event
   });
 
   // Load the app
   mainWindow.loadURL(FRONTEND_URL);
 
   // Show window when ready
-  mainWindow.once('ready-to-show', () => {
+  mainWindow.once("ready-to-show", () => {
     mainWindow.show();
 
     // Open DevTools in development
@@ -72,21 +80,21 @@ function createWindow() {
   });
 
   // Handle window close
-  mainWindow.on('close', (event) => {
+  mainWindow.on("close", (event) => {
     if (!app.isQuitting) {
       event.preventDefault();
       mainWindow.hide();
     }
   });
 
-  mainWindow.on('closed', () => {
+  mainWindow.on("closed", () => {
     mainWindow = null;
   });
 
   // External links open in browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
-    return { action: 'deny' };
+    return { action: "deny" };
   });
 }
 
@@ -94,50 +102,50 @@ function createWindow() {
  * Create system tray icon and menu
  */
 function createTray() {
-  const trayIcon = path.join(__dirname, 'assets', 'tray-icon.png');
+  const trayIcon = path.join(__dirname, "assets", "tray-icon.png");
   tray = new Tray(trayIcon);
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Show MarketForge Pro',
+      label: "Show UserTrading",
       click: () => {
         mainWindow.show();
-      }
+      },
     },
     {
-      label: 'Settings',
+      label: "Settings",
       click: () => {
-        mainWindow.webContents.send('open-settings');
+        mainWindow.webContents.send("open-settings");
         mainWindow.show();
-      }
+      },
     },
-    { type: 'separator' },
+    { type: "separator" },
     {
-      label: 'Backend Status',
-      sublabel: backendProcess ? 'Running' : 'Stopped',
-      enabled: false
+      label: "Backend Status",
+      sublabel: backendProcess ? "Running" : "Stopped",
+      enabled: false,
     },
     {
-      label: 'Restart Backend',
+      label: "Restart Backend",
       click: async () => {
         await stopBackend();
         await startBackend();
-      }
+      },
     },
-    { type: 'separator' },
+    { type: "separator" },
     {
-      label: 'Quit',
+      label: "Quit",
       click: () => {
         app.isQuitting = true;
         app.quit();
-      }
-    }
+      },
+    },
   ]);
 
   tray.setContextMenu(contextMenu);
-  tray.setToolTip('MarketForge Pro');
+  tray.setToolTip("UserTrading");
 
-  tray.on('click', () => {
+  tray.on("click", () => {
     mainWindow.isVisible() ? mainWindow.hide() : mainWindow.show();
   });
 }
@@ -147,43 +155,51 @@ function createTray() {
  */
 async function startBackend() {
   return new Promise((resolve, reject) => {
-    console.log('[Backend] Starting backend server...');
+    console.log("[Backend] Starting backend server...");
 
     const env = {
       ...process.env,
-      PYTHONUNBUFFERED: '1',
-      ...store.get('environment', {})
+      PYTHONUNBUFFERED: "1",
+      ...store.get("environment", {}),
     };
 
-    const args = ['-m', 'uvicorn', 'api.main:app', '--host', '0.0.0.0', '--port', '8000'];
+    const args = [
+      "-m",
+      "uvicorn",
+      "api.main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8000",
+    ];
 
     backendProcess = spawn(PYTHON_PATH, args, {
       cwd: BACKEND_PATH,
       env: env,
-      stdio: ['ignore', 'pipe', 'pipe']
+      stdio: ["ignore", "pipe", "pipe"],
     });
 
-    backendProcess.stdout.on('data', (data) => {
+    backendProcess.stdout.on("data", (data) => {
       console.log(`[Backend] ${data.toString().trim()}`);
     });
 
-    backendProcess.stderr.on('data', (data) => {
+    backendProcess.stderr.on("data", (data) => {
       console.error(`[Backend Error] ${data.toString().trim()}`);
     });
 
-    backendProcess.on('error', (error) => {
-      console.error('[Backend] Failed to start:', error);
+    backendProcess.on("error", (error) => {
+      console.error("[Backend] Failed to start:", error);
       reject(error);
     });
 
-    backendProcess.on('exit', (code) => {
+    backendProcess.on("exit", (code) => {
       console.log(`[Backend] Exited with code ${code}`);
       backendProcess = null;
     });
 
     // Wait for server to be ready
     setTimeout(() => {
-      console.log('[Backend] Server should be ready');
+      console.log("[Backend] Server should be ready");
       resolve();
     }, 3000);
   });
@@ -194,7 +210,7 @@ async function startBackend() {
  */
 async function stopBackend() {
   if (backendProcess) {
-    console.log('[Backend] Stopping backend server...');
+    console.log("[Backend] Stopping backend server...");
     backendProcess.kill();
     backendProcess = null;
 
@@ -208,7 +224,7 @@ async function stopBackend() {
  * Check if this is the first run (show setup wizard)
  */
 function isFirstRun() {
-  return !store.get('setupCompleted', false);
+  return !store.get("setupCompleted", false);
 }
 
 /**
@@ -223,16 +239,16 @@ async function showSetupWizard() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
-    }
+      preload: path.join(__dirname, "preload.js"),
+    },
   });
 
-  setupWindow.loadFile(path.join(__dirname, 'wizard', 'setup.html'));
+  setupWindow.loadFile(path.join(__dirname, "wizard", "setup.html"));
 
   return new Promise((resolve) => {
-    ipcMain.once('setup-completed', (event, config) => {
-      store.set('setupCompleted', true);
-      store.set('environment', config);
+    ipcMain.once("setup-completed", (event, config) => {
+      store.set("setupCompleted", true);
+      store.set("environment", config);
       setupWindow.close();
       resolve();
     });
@@ -244,14 +260,14 @@ async function showSetupWizard() {
 /**
  * Get configuration from store
  */
-ipcMain.handle('get-config', async (event, key) => {
+ipcMain.handle("get-config", async (event, key) => {
   return store.get(key);
 });
 
 /**
  * Set configuration in store
  */
-ipcMain.handle('set-config', async (event, key, value) => {
+ipcMain.handle("set-config", async (event, key, value) => {
   store.set(key, value);
   return true;
 });
@@ -259,40 +275,40 @@ ipcMain.handle('set-config', async (event, key, value) => {
 /**
  * Test API connection
  */
-ipcMain.handle('test-api-connection', async (event, apiType, credentials) => {
+ipcMain.handle("test-api-connection", async (event, apiType, credentials) => {
   // This would test the actual API connection
   // For now, return a mock response
   return {
     success: true,
-    message: `${apiType} connection successful`
+    message: `${apiType} connection successful`,
   };
 });
 
 /**
  * Open external link
  */
-ipcMain.handle('open-external', async (event, url) => {
+ipcMain.handle("open-external", async (event, url) => {
   shell.openExternal(url);
 });
 
 /**
  * Show native dialog
  */
-ipcMain.handle('show-dialog', async (event, options) => {
+ipcMain.handle("show-dialog", async (event, options) => {
   return await dialog.showMessageBox(mainWindow, options);
 });
 
 /**
  * Get app version
  */
-ipcMain.handle('get-version', async () => {
+ipcMain.handle("get-version", async () => {
   return app.getVersion();
 });
 
 /**
  * Restart backend
  */
-ipcMain.handle('restart-backend', async () => {
+ipcMain.handle("restart-backend", async () => {
   await stopBackend();
   await startBackend();
   return { success: true };
@@ -301,21 +317,21 @@ ipcMain.handle('restart-backend', async () => {
 /**
  * Get backend status
  */
-ipcMain.handle('get-backend-status', async () => {
+ipcMain.handle("get-backend-status", async () => {
   return {
     running: backendProcess !== null,
-    pid: backendProcess?.pid
+    pid: backendProcess?.pid,
   };
 });
 
 // App lifecycle
 
 app.whenReady().then(async () => {
-  console.log('[App] Application ready');
+  console.log("[App] Application ready");
 
   // Check for first run
   if (isFirstRun()) {
-    console.log('[App] First run detected, showing setup wizard');
+    console.log("[App] First run detected, showing setup wizard");
     await showSetupWizard();
   }
 
@@ -323,10 +339,10 @@ app.whenReady().then(async () => {
   try {
     await startBackend();
   } catch (error) {
-    console.error('[App] Failed to start backend:', error);
+    console.error("[App] Failed to start backend:", error);
     dialog.showErrorBox(
-      'Backend Error',
-      'Failed to start the backend server. Please check the logs.'
+      "Backend Error",
+      "Failed to start the backend server. Please check the logs."
     );
   }
 
@@ -340,30 +356,30 @@ app.whenReady().then(async () => {
   }
 });
 
-app.on('window-all-closed', () => {
+app.on("window-all-closed", () => {
   // On macOS, keep app running in background
-  if (process.platform !== 'darwin') {
+  if (process.platform !== "darwin") {
     app.quit();
   }
 });
 
-app.on('activate', () => {
+app.on("activate", () => {
   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow();
   }
 });
 
-app.on('before-quit', async () => {
-  console.log('[App] Application quitting...');
+app.on("before-quit", async () => {
+  console.log("[App] Application quitting...");
   await stopBackend();
 });
 
 // Handle uncaught exceptions
-process.on('uncaughtException', (error) => {
-  console.error('[App] Uncaught exception:', error);
-  dialog.showErrorBox('Unexpected Error', error.message);
+process.on("uncaughtException", (error) => {
+  console.error("[App] Uncaught exception:", error);
+  dialog.showErrorBox("Unexpected Error", error.message);
 });
 
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('[App] Unhandled rejection at:', promise, 'reason:', reason);
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("[App] Unhandled rejection at:", promise, "reason:", reason);
 });

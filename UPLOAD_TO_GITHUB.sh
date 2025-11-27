@@ -1,11 +1,11 @@
 #!/bin/bash
 #
-# MarketForge Pro - GitHub Upload Script
+# UserTrading - GitHub Upload Script
 # Run this script to upload the repository to GitHub
 #
 
 echo "================================================"
-echo "  MarketForge Pro - GitHub Upload"
+echo "  UserTrading - GitHub Upload"
 echo "================================================"
 echo ""
 echo "Repository: https://github.com/xtoor/marketforge-pro"

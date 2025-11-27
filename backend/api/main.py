@@ -2,7 +2,7 @@
 MarketForge-Pro Backend API
 Main FastAPI application with modular broker endpoints and Resonance.ai integration
 
-Copyright 2025 MarketForge Pro Team
+Copyright 2025 UserTrading Team
 Licensed under the Apache License, Version 2.0
 """
 

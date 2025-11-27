@@ -1,10 +1,10 @@
-# MarketForge Pro - Docker Compose Configuration
+# UserTrading - Docker Compose Configuration
 # For local development and production deployment
 
-version: '3.8'
+version: "3.8"
 
 services:
-  # MarketForge Pro API
+  # UserTrading API
   marketforge-api:
     build:
       context: .

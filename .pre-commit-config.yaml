@@ -1,4 +1,4 @@
-# Pre-commit hooks for MarketForge Pro
+# Pre-commit hooks for UserTrading
 # Install: pip install pre-commit
 # Setup: pre-commit install
 
@@ -12,11 +12,11 @@ repos:
       - id: check-yaml
       - id: check-json
       - id: check-added-large-files
-        args: ['--maxkb=1000']
+        args: ["--maxkb=1000"]
       - id: check-merge-conflict
       - id: detect-private-key
       - id: mixed-line-ending
-        args: ['--fix=lf']
+        args: ["--fix=lf"]
 
   # Python formatting
   - repo: https://github.com/psf/black
@@ -24,7 +24,7 @@ repos:
     hooks:
       - id: black
         language_version: python3.11
-        args: ['--line-length=100']
+        args: ["--line-length=100"]
 
   # Python linting
   - repo: https://github.com/PyCQA/pylint
@@ -40,14 +40,14 @@ repos:
     rev: 5.13.2
     hooks:
       - id: isort
-        args: ['--profile', 'black', '--line-length', '100']
+        args: ["--profile", "black", "--line-length", "100"]
 
   # Security checks
   - repo: https://github.com/PyCQA/bandit
     rev: 1.7.6
     hooks:
       - id: bandit
-        args: ['-ll', '-i']
+        args: ["-ll", "-i"]
         files: ^backend/
 
   # Secret scanning
@@ -55,7 +55,7 @@ repos:
     rev: v1.4.0
     hooks:
       - id: detect-secrets
-        args: ['--baseline', '.secrets.baseline']
+        args: ["--baseline", ".secrets.baseline"]
 
   # TypeScript/JavaScript linting
   - repo: https://github.com/pre-commit/mirrors-eslint
@@ -66,8 +66,8 @@ repos:
         types: [file]
         additional_dependencies:
           - eslint@8.55.0
-          - '@typescript-eslint/eslint-plugin@6.15.0'
-          - '@typescript-eslint/parser@6.15.0'
+          - "@typescript-eslint/eslint-plugin@6.15.0"
+          - "@typescript-eslint/parser@6.15.0"
           - eslint-plugin-react@7.37.5
 
   # Dockerfile linting
@@ -75,14 +75,14 @@ repos:
     rev: v2.12.0
     hooks:
       - id: hadolint-docker
-        args: ['--ignore', 'DL3008', '--ignore', 'DL3013']
+        args: ["--ignore", "DL3008", "--ignore", "DL3013"]
 
   # Markdown linting
   - repo: https://github.com/igorshubovych/markdownlint-cli
     rev: v0.38.0
     hooks:
       - id: markdownlint
-        args: ['--fix']
+        args: ["--fix"]
 
   # Commit message format
   - repo: https://github.com/commitizen-tools/commitizen

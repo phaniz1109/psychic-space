@@ -2,8 +2,8 @@
 # For building Windows/Mac/Linux installers
 
 appId: com.marketforge.pro
-productName: MarketForge Pro
-copyright: Copyright © 2025 MarketForge Pro Team
+productName: UserTrading
+copyright: Copyright © 2025 UserTrading Team
 
 # Directories
 directories:
@@ -38,7 +38,7 @@ win:
       arch:
         - x64
   icon: electron/assets/icon.ico
-  publisherName: MarketForge Pro Team
+  publisherName: UserTrading Team
   verifyUpdateCodeSignature: false
   sign: null
   signingHashAlgorithms: []
@@ -49,7 +49,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: MarketForge Pro
+  shortcutName: UserTrading
   installerIcon: electron/assets/icon.ico
   uninstallerIcon: electron/assets/icon.ico
   license: LICENSE
@@ -88,7 +88,7 @@ linux:
   icon: electron/assets/icon.png
   category: Finance
   synopsis: Advanced Financial Visualization Platform
-  description: MarketForge Pro - TradingView integration, Pine Script execution, and multi-broker support
+  description: UserTrading - TradingView integration, Pine Script execution, and multi-broker support
 
 # Auto-update configuration
 publish:

@@ -1,4 +1,4 @@
-# Quick Reference Guide - MarketForge Pro
+# Quick Reference Guide - UserTrading
 
 ## Common Commands
 
@@ -70,18 +70,21 @@ docker-compose build --no-cache
 ## File Locations
 
 ### Configuration
+
 - **Backend env**: `.env`
 - **Frontend env**: `.env.local`
 - **Database**: `./marketforge.db`
 - **Electron config**: `electron-builder.yml`
 
 ### Important Files
+
 - **Backend entry**: `backend/api/main.py`
 - **Frontend entry**: `frontend/src/App.tsx`
 - **Electron main**: `electron/main.js`
 - **Setup wizard**: `electron/wizard/setup.html`
 
 ### Logs
+
 - **Backend**: `/tmp/marketforge-backend.log`
 - **Frontend**: `/tmp/marketforge-frontend.log`
 
@@ -90,6 +93,7 @@ docker-compose build --no-cache
 ## URLs
 
 ### Development
+
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:8000
 - **API Docs**: http://localhost:8000/docs
@@ -97,6 +101,7 @@ docker-compose build --no-cache
 - **Health Check**: http://localhost:8000/api/health
 
 ### Production (Docker)
+
 - **App**: http://localhost:80
 - **API**: http://localhost:8000
 
@@ -105,6 +110,7 @@ docker-compose build --no-cache
 ## Environment Variables
 
 ### Core Settings
+
 ```env
 APP_ENV=development
 DEBUG=true
@@ -112,6 +118,7 @@ LOG_LEVEL=INFO
 ```
 
 ### Server
+
 ```env
 BACKEND_HOST=0.0.0.0
 BACKEND_PORT=8000
@@ -119,6 +126,7 @@ CORS_ORIGINS=http://localhost:3000
 ```
 
 ### Features
+
 ```env
 ENABLE_BROKERS=false
 ENABLE_RESONANCE=true
@@ -126,6 +134,7 @@ ENABLE_ML_STRATEGIES=true
 ```
 
 ### API Keys (Optional)
+
 ```env
 COINGECKO_API_KEY=your_key
 KRAKEN_API_KEY=your_key
@@ -137,6 +146,7 @@ KRAKEN_API_SECRET=your_secret
 ## Database Operations
 
 ### Reset Database
+
 ```bash
 # WARNING: Deletes all data
 rm marketforge.db
@@ -144,6 +154,7 @@ rm marketforge.db
 ```
 
 ### Switch to PostgreSQL
+
 ```env
 DATABASE_URL=postgresql://user:pass@localhost/marketforge
 ```
@@ -153,6 +164,7 @@ DATABASE_URL=postgresql://user:pass@localhost/marketforge
 ## Troubleshooting
 
 ### Port Already in Use
+
 ```bash
 # Kill process on port 8000
 lsof -ti :8000 | xargs kill -9
@@ -162,6 +174,7 @@ lsof -ti :3000 | xargs kill -9
 ```
 
 ### Virtual Environment Not Found
+
 ```bash
 # Create new venv
 python3 -m venv venv
@@ -170,6 +183,7 @@ pip install -r backend/requirements.txt
 ```
 
 ### Module Not Found
+
 ```bash
 # Backend
 source venv/bin/activate
@@ -181,6 +195,7 @@ npm install
 ```
 
 ### TA-Lib Not Found
+
 ```bash
 # Ubuntu/Debian
 sudo apt-get install build-essential
@@ -200,6 +215,7 @@ brew install ta-lib
 ## Git Workflow
 
 ### Setup
+
 ```bash
 git clone https://github.com/marketforge-pro/marketforge-pro.git
 cd marketforge-pro
@@ -207,12 +223,14 @@ git submodule update --init --recursive
 ```
 
 ### Pre-commit Hooks
+
 ```bash
 pip install pre-commit
 pre-commit install
 ```
 
 ### Commit
+
 ```bash
 # Format: type(scope): subject
 git commit -m "feat(api): add new endpoint"
@@ -224,33 +242,38 @@ git commit -m "docs: update installation guide"
 
 ## Keyboard Shortcuts (Future)
 
-*To be implemented in frontend Phase 2*
+_To be implemented in frontend Phase 2_
 
 ---
 
 ## API Endpoints
 
 ### Chart Data
+
 - `GET /api/chart/data?symbol=bitcoin&timeframe=1h`
 
 ### Paper Trading
+
 - `GET /api/paper-trading/balance`
 - `POST /api/paper-trading/trade`
 - `GET /api/paper-trading/trades`
 - `GET /api/paper-trading/positions`
 
 ### Pine Script
+
 - `GET /api/pinescript/examples`
 - `POST /api/pinescript/translate`
 - `POST /api/pinescript/execute`
 
 ### Strategies
+
 - `GET /api/strategy/list`
 - `POST /api/strategy/create`
 - `PUT /api/strategy/update/{id}`
 - `DELETE /api/strategy/delete/{id}`
 
 ### System
+
 - `GET /` - API info
 - `GET /api/health` - Health check
 
@@ -276,12 +299,14 @@ marketforge-pro/
 ## Performance Tuning
 
 ### Backend
+
 ```env
 MAX_CHART_CANDLES=5000      # Lower for faster response
 ENABLE_CHART_CACHE=true     # Enable caching
 ```
 
 ### Frontend
+
 ```typescript
 // In vite.config.ts
 build: {

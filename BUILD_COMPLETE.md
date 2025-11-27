@@ -1,4 +1,4 @@
-# Build Complete - MarketForge Pro
+# Build Complete - UserTrading
 
 ## 🎉 Windows Package Successfully Created!
 
@@ -11,12 +11,14 @@
 ## 📦 Package Details
 
 ### File Information
+
 - **Filename**: `MarketForge-Pro-Win-1.0.0.zip`
 - **Location**: `release/MarketForge-Pro-Win-1.0.0.zip`
 - **Size**: 238 KB (compressed)
 - **SHA256**: `3dab88feba7b185fe527219296b579a780ba5b96eef031ab96a43bda884372d1`
 
 ### Package Contents
+
 ```
 MarketForge-Pro-Win-1.0.0/
 ├── backend/                    # Complete Python backend
@@ -50,7 +52,9 @@ MarketForge-Pro-Win-1.0.0/
 ## 🚀 Installation Instructions for Windows Users
 
 ### Prerequisites
+
 Users need to install these first (one-time):
+
 1. **Python 3.9+**: https://www.python.org/downloads/
    - ⚠️ **IMPORTANT**: Check "Add Python to PATH" during installation
 2. **Node.js 18+**: https://nodejs.org/
@@ -59,25 +63,32 @@ Users need to install these first (one-time):
 ### Installation Steps
 
 1. **Extract the ZIP file**
+
    ```
    Right-click MarketForge-Pro-Win-1.0.0.zip → Extract All
    ```
 
 2. **Run Installation**
+
    ```
    Double-click INSTALL-WINDOWS.bat
    ```
+
    This will:
+
    - Create Python virtual environment
    - Install all Python dependencies (FastAPI, PyTorch, etc.)
    - Install all Node.js dependencies (React, Electron, etc.)
    - Create `.env` configuration file
 
-3. **Start MarketForge Pro**
+3. **Start UserTrading**
+
    ```
    Double-click START-WINDOWS.bat
    ```
+
    This will:
+
    - Start backend server (port 8000)
    - Start frontend server (port 3000)
    - Open two command windows (one for each server)
@@ -123,6 +134,7 @@ ENABLE_CHART_CACHE=true       # Enable caching
 ## 📊 What's Included
 
 ### Backend Features
+
 - ✅ FastAPI REST API with auto-documentation
 - ✅ Error handling middleware
 - ✅ Request logging with timing
@@ -134,6 +146,7 @@ ENABLE_CHART_CACHE=true       # Enable caching
 - ✅ Technical indicators (TA-Lib)
 
 ### Frontend Features
+
 - ✅ React 18 with TypeScript
 - ✅ TradingView lightweight charts
 - ✅ Pine Script code editor
@@ -142,6 +155,7 @@ ENABLE_CHART_CACHE=true       # Enable caching
 - ✅ Paper trading interface
 
 ### Electron Desktop App
+
 - ✅ Native Windows application
 - ✅ System tray integration
 - ✅ First-run setup wizard
@@ -153,25 +167,33 @@ ENABLE_CHART_CACHE=true       # Enable caching
 ## 🔧 Troubleshooting
 
 ### "Python not found"
+
 **Solution**: Add Python to system PATH
+
 1. Search "Environment Variables" in Windows
 2. Edit "Path" variable
 3. Add Python installation directory
 4. Example: `C:\Users\YourName\AppData\Local\Programs\Python\Python311`
 
 ### "Node not found"
+
 **Solution**: Add Node.js to system PATH (usually automatic)
+
 1. Reinstall Node.js with default settings
 2. Restart command prompt/terminal
 
 ### Port Already in Use
+
 **Solution**: Change port in `.env`
+
 ```env
 BACKEND_PORT=8001  # Instead of 8000
 ```
 
 ### TA-Lib Not Found (Optional)
+
 Pine Script execution requires TA-Lib system library:
+
 1. Download pre-compiled DLL: https://github.com/mrjbq7/ta-lib/releases
 2. Extract to `C:\ta-lib`
 3. Add `C:\ta-lib\bin` to PATH
@@ -181,17 +203,21 @@ Pine Script execution requires TA-Lib system library:
 ## 📱 Alternative Installation Methods
 
 ### For Full Installer Experience
+
 If you want a traditional Windows installer (.exe):
+
 1. Build on Windows machine OR
 2. Use the full `build-windows.sh` script (requires more setup)
 
 ### For Docker Users
+
 ```bash
 docker-compose up -d
 # Access at http://localhost:80
 ```
 
 ### For Developers
+
 ```bash
 # Linux/macOS
 bash setup.sh
@@ -206,31 +232,34 @@ bash start-servers.sh
 
 Included documentation files:
 
-| File | Description |
-|------|-------------|
-| `README.md` | Project overview, features, tech stack |
-| `INSTALL.md` | Comprehensive installation guide (all platforms) |
-| `QUICK_REFERENCE.md` | Common commands and quick reference |
-| `CONTRIBUTING.md` | How to contribute to the project |
-| `SECURITY.md` | Security policy and reporting |
-| `README-WINDOWS.txt` | Windows-specific quick start |
+| File                 | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `README.md`          | Project overview, features, tech stack           |
+| `INSTALL.md`         | Comprehensive installation guide (all platforms) |
+| `QUICK_REFERENCE.md` | Common commands and quick reference              |
+| `CONTRIBUTING.md`    | How to contribute to the project                 |
+| `SECURITY.md`        | Security policy and reporting                    |
+| `README-WINDOWS.txt` | Windows-specific quick start                     |
 
 ---
 
 ## 🔒 Security Notes
 
 ### API Keys
+
 - Never commit `.env` file to version control
 - API keys are stored locally only
 - Use read-only API keys when possible
 - Rotate keys regularly
 
 ### Data Storage
+
 - Database: `marketforge.db` (SQLite)
 - Logs: `/tmp/marketforge-*.log`
 - Configuration: `.env` file
 
 ### Network Security
+
 - Default: localhost only (secure)
 - Production: Configure CORS in `.env`
 
@@ -239,11 +268,13 @@ Included documentation files:
 ## 🆘 Support & Resources
 
 ### Getting Help
+
 - **Documentation**: See included MD files
 - **Issues**: https://github.com/marketforge-pro/marketforge-pro/issues
 - **Security**: security@marketforge-pro.com
 
 ### Useful Links
+
 - **Backend API Docs**: http://localhost:8000/docs (after starting)
 - **ReDoc**: http://localhost:8000/redoc
 - **Health Check**: http://localhost:8000/api/health
@@ -267,16 +298,19 @@ After installation, verify:
 ## 🎯 Next Steps
 
 1. **Configure API Keys** (optional)
+
    - Edit `.env` file
    - Add your broker API keys
    - Restart servers
 
 2. **Try Pine Script**
+
    - Open Pine Script editor
    - Load example strategy
    - Click "Execute"
 
 3. **Paper Trading**
+
    - Enable paper trading panel
    - Execute some test trades
    - View trade history
@@ -291,6 +325,7 @@ After installation, verify:
 ## 🏆 What's New in This Build
 
 ### Improvements Made
+
 - ✅ Complete backend middleware layer
 - ✅ Database persistence (SQLite)
 - ✅ Enhanced error handling
@@ -303,6 +338,7 @@ After installation, verify:
 - ✅ Docker support
 
 ### Files Created
+
 - 30+ new files
 - 8 documentation files
 - 4,800+ lines of code
@@ -322,7 +358,7 @@ Third-party licenses and attributions in `NOTICE` file.
 
 ## ⚠️ Disclaimer
 
-**MarketForge Pro is a visualization and analysis tool only.**
+**UserTrading is a visualization and analysis tool only.**
 
 - No financial advice provided
 - Trading carries significant risk
@@ -336,7 +372,7 @@ Always conduct your own research and consult qualified financial advisors before
 
 ## 🎉 Thank You!
 
-Thank you for using MarketForge Pro!
+Thank you for using UserTrading!
 
 We hope this tool helps you analyze markets more effectively.
 
@@ -345,6 +381,7 @@ We hope this tool helps you analyze markets more effectively.
 ---
 
 **Package Information**:
+
 - Built: October 17, 2025
 - Version: 1.0.0
 - Platform: Windows 10/11 (64-bit)
@@ -353,5 +390,5 @@ We hope this tool helps you analyze markets more effectively.
 
 ---
 
-*For the latest version and updates, visit:*
+_For the latest version and updates, visit:_
 https://github.com/marketforge-pro/marketforge-pro/releases

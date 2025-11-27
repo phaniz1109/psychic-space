@@ -1,10 +1,11 @@
-# Troubleshooting Guide - MarketForge Pro
+# Troubleshooting Guide - UserTrading
 
 ## 🔧 Common Issues and Solutions
 
 ### Issue 1: CORS Errors in Browser Console
 
 **Symptoms:**
+
 ```
 Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource
 ```
@@ -12,6 +13,7 @@ Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remot
 **Cause:** Backend server not responding or crashed
 
 **Solution:**
+
 ```bash
 # Kill and restart backend
 cd /home/dev/projects/electron-app/marketforge-pro-dev-testing
@@ -20,6 +22,7 @@ uvicorn backend.api.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 **Verify:**
+
 ```bash
 curl http://localhost:8000/api/health
 # Should return: {"api":"healthy","tradingview_bridge":"active","resonance":"healthy"}
@@ -30,6 +33,7 @@ curl http://localhost:8000/api/health
 ### Issue 2: WebSocket Connection Failed (Vite HMR)
 
 **Symptoms:**
+
 ```
 [vite] failed to connect to websocket
 Firefox can't establish a connection to the server at ws://localhost:3000/
@@ -40,6 +44,7 @@ Firefox can't establish a connection to the server at ws://localhost:3000/
 **Solution:** This is a **warning, not an error**. The app still works!
 
 If it bothers you:
+
 ```bash
 # Restart frontend
 npm run dev
@@ -50,12 +55,14 @@ npm run dev
 ### Issue 3: Chart Crashes or Doesn't Display
 
 **Symptoms:**
+
 - Chart component shows error
 - No visualization after executing strategy
 
 **Causes & Solutions:**
 
 **A) No data returned:**
+
 ```bash
 # Check if backend returns data
 curl "http://localhost:8000/api/chart/data/bitcoin?timeframe=1h&source=coingecko"
@@ -63,12 +70,14 @@ curl "http://localhost:8000/api/chart/data/bitcoin?timeframe=1h&source=coingecko
 ```
 
 **B) TypeScript errors:**
+
 ```bash
 # Check for compilation errors
 npx tsc --noEmit
 ```
 
 **C) Lightweight Charts not installed:**
+
 ```bash
 npm install lightweight-charts
 ```
@@ -78,11 +87,13 @@ npm install lightweight-charts
 ### Issue 4: TA-Lib Import Error
 
 **Symptoms:**
+
 ```
 ModuleNotFoundError: No module named 'talib'
 ```
 
 **Solution:**
+
 ```bash
 # 1. Install system TA-Lib
 cd /tmp
@@ -101,6 +112,7 @@ pip install ta-lib
 ```
 
 **Verify:**
+
 ```bash
 python -c "import talib; print('TA-Lib OK')"
 ```
@@ -110,6 +122,7 @@ python -c "import talib; print('TA-Lib OK')"
 ### Issue 5: Pine Script Translation Fails
 
 **Symptoms:**
+
 ```json
 {
   "success": false,
@@ -120,16 +133,19 @@ python -c "import talib; print('TA-Lib OK')"
 **Solutions:**
 
 **A) Check Pine Script version:**
+
 ```pinescript
 //@version=5  # Must be v5 or v6
 ```
 
 **B) Use supported functions only:**
+
 ```bash
 curl http://localhost:8000/api/pinescript/supported-functions
 ```
 
 **C) Check syntax:**
+
 - Missing parentheses: `ta.sma(close, 14)` not `ta.sma close 14`
 - Correct if/strategy syntax:
   ```pinescript
@@ -142,17 +158,20 @@ curl http://localhost:8000/api/pinescript/supported-functions
 ### Issue 6: Backend Won't Start
 
 **Symptoms:**
+
 ```
 ModuleNotFoundError: No module named 'fastapi'
 ```
 
 **Solution:**
+
 ```bash
 source venv/bin/activate
 pip install -r backend/requirements.txt
 ```
 
 **Verify virtual environment:**
+
 ```bash
 which python
 # Should show: /home/dev/projects/electron-app/marketforge-pro-dev-testing/venv/bin/python
@@ -163,11 +182,13 @@ which python
 ### Issue 7: Frontend Won't Build
 
 **Symptoms:**
+
 ```
 Cannot find module 'xyz'
 ```
 
 **Solution:**
+
 ```bash
 npm install
 npm run dev
@@ -178,11 +199,13 @@ npm run dev
 ### Issue 8: Port Already in Use
 
 **Symptoms:**
+
 ```
 Error: Address already in use (port 8000)
 ```
 
 **Solution:**
+
 ```bash
 # Find process using port
 lsof -i :8000
@@ -199,12 +222,14 @@ uvicorn backend.api.main:app --port 8001
 ### Issue 9: Strategy Execution Returns No Orders
 
 **Symptoms:**
+
 - Execution succeeds but orders array is empty
 - Chart shows no buy/sell markers
 
 **Causes & Solutions:**
 
 **A) Strategy conditions not met:**
+
 ```pinescript
 # Test with simpler conditions
 if close > open  # Always triggers
@@ -212,12 +237,14 @@ if close > open  # Always triggers
 ```
 
 **B) Not enough data:**
+
 ```bash
 # Increase data limit
 curl -X POST .../execute -d '{"...", "limit": 1000}'
 ```
 
 **C) Using `indicator()` instead of `strategy()`:**
+
 ```pinescript
 //@version=5
 strategy("Test")  # NOT indicator("Test")
@@ -228,22 +255,26 @@ strategy("Test")  # NOT indicator("Test")
 ### Issue 10: Frontend Shows Blank Page
 
 **Symptoms:**
+
 - http://localhost:3000 loads but shows nothing
 
 **Solutions:**
 
 **A) Check browser console (F12):**
+
 ```
 Look for JavaScript errors
 ```
 
 **B) Check Vite output:**
+
 ```bash
 # Look for compilation errors in terminal
 npm run dev
 ```
 
 **C) Clear cache and reload:**
+
 ```
 Ctrl+Shift+R (hard reload)
 ```
@@ -253,6 +284,7 @@ Ctrl+Shift+R (hard reload)
 ## 🔍 Diagnostic Commands
 
 ### Check All Services
+
 ```bash
 # Backend health
 curl http://localhost:8000/api/health
@@ -265,6 +297,7 @@ curl http://localhost:8000/api/pinescript/examples
 ```
 
 ### Full System Test
+
 ```bash
 # Run integration test
 source venv/bin/activate
@@ -272,6 +305,7 @@ python test_pinescript_integration.py
 ```
 
 ### Check Logs
+
 ```bash
 # Backend logs - check terminal where uvicorn is running
 # Frontend logs - check terminal where npm run dev is running
@@ -316,6 +350,7 @@ npm run dev
 ## 📞 Getting Help
 
 ### Quick Health Check
+
 ```bash
 # Copy and run this:
 echo "=== HEALTH CHECK ===" && \
@@ -327,6 +362,7 @@ curl -s http://localhost:8000/api/pinescript/examples | python3 -c "import sys, 
 ```
 
 ### Debug Mode
+
 ```bash
 # Backend with debug logging
 uvicorn backend.api.main:app --log-level debug --reload
@@ -360,4 +396,4 @@ After fixing issues, verify:
 
 ---
 
-*Last Updated: October 6, 2025*
+_Last Updated: October 6, 2025_

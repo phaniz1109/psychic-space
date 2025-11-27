@@ -1,6 +1,6 @@
 # Pine Script Quick Start Guide
 
-## 🚀 Run MarketForge Pro with Pine Script
+## 🚀 Run UserTrading with Pine Script
 
 ### Start the App (2 commands)
 
@@ -28,12 +28,14 @@ Access at: **http://localhost:3000**
 **Step 1:** Select "SMA Crossover Strategy" from examples dropdown
 
 **Step 2:** Configure:
+
 - Symbol: `BTC/USD`
 - Timeframe: `1h`
 
 **Step 3:** Click **"Execute Strategy"**
 
 **Result:** See chart with:
+
 - Green/Red SMA lines
 - ↑ Green arrows (buy signals)
 - ↓ Red arrows (sell signals)
@@ -84,14 +86,17 @@ plot(signal_line, color=color.orange)
 ## 🎯 Key Features
 
 ### Translation
+
 - Click **"Translate to Python"** to see generated code
 - Useful for learning how Pine Script maps to Python
 
 ### Execution
+
 - Click **"Execute Strategy"** to backtest
 - Results show: Orders, Positions, Indicators
 
 ### Visualization
+
 - Interactive TradingView chart
 - Hover over markers for details
 - Zoom and pan supported
@@ -107,6 +112,7 @@ plot(signal_line, color=color.orange)
 ## ⚠️ Important Notes
 
 ### TA-Lib Required
+
 For execution to work, install TA-Lib:
 
 ```bash
@@ -120,14 +126,17 @@ pip install ta-lib
 ```
 
 Without TA-Lib:
+
 - ✅ Translation still works
 - ❌ Execution will fail
 
 ### Supported Symbols
+
 - BTC/USD, ETH/USD, BNB/USD (crypto)
 - bitcoin, ethereum (CoinGecko IDs)
 
 ### Supported Timeframes
+
 - 1m, 5m, 15m (minutes)
 - 1h, 4h (hours)
 - 1d (daily)
@@ -135,21 +144,25 @@ Without TA-Lib:
 ## 🐛 Troubleshooting
 
 ### "Translation failed"
+
 - Check Pine Script version: `//@version=5` or `//@version=6`
 - Verify syntax (missing parentheses, etc.)
 - Check supported functions: GET `/api/pinescript/supported-functions`
 
 ### "Execution failed"
+
 - Install TA-Lib (see above)
 - Check symbol exists
 - Verify timeframe is supported
 
 ### No chart appears
+
 - Wait for execution to complete (can take 2-5 seconds)
 - Check browser console for errors (F12)
 - Verify backend is running (http://localhost:8000/api/health)
 
 ### Orders not showing
+
 - Strategy must have `strategy()` declaration (not `indicator()`)
 - Add buy/sell logic with `strategy.entry()` / `strategy.close()`
 - Ensure conditions are being met (try simpler logic first)
@@ -157,6 +170,7 @@ Without TA-Lib:
 ## 📚 Learn Pine Script
 
 ### Official Resources
+
 - [TradingView Pine Script Docs](https://www.tradingview.com/pine-script-docs/)
 - [Pine Script v5 Reference](https://www.tradingview.com/pine-script-reference/v5/)
 
@@ -191,18 +205,22 @@ plot(sma, color=color.blue, linewidth=2, title="SMA")
 ## 🎓 Strategy Tips
 
 ### 1. Start Simple
+
 Begin with single indicator (SMA, EMA, RSI)
 
 ### 2. Test Different Timeframes
+
 - 1h for swing trading
 - 15m for intraday
 - 1d for position trading
 
 ### 3. Combine Indicators
+
 - SMA + RSI (trend + momentum)
 - MACD + EMA (momentum + trend)
 
 ### 4. Add Risk Management (Coming Soon)
+
 - Stop loss: `strategy.exit()`
 - Position sizing
 - Max drawdown limits
@@ -236,6 +254,7 @@ curl http://localhost:8000/api/pinescript/supported-functions
 ### Custom Strategies
 
 Save your strategies:
+
 1. Write in editor
 2. Copy Pine Script code
 3. Save to `.pine` file locally
@@ -263,4 +282,4 @@ Save your strategies:
 
 **Happy Trading! 📈**
 
-*Pine Script integration powered by pine2py*
+_Pine Script integration powered by pine2py_

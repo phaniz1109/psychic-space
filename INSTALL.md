@@ -1,4 +1,4 @@
-# Installation Guide - MarketForge Pro
+# Installation Guide - UserTrading
 
 Complete installation instructions for all platforms.
 
@@ -15,6 +15,7 @@ Complete installation instructions for all platforms.
 ## System Requirements
 
 ### Minimum Requirements
+
 - **OS**: Windows 10/11, macOS 11+, Ubuntu 20.04+
 - **CPU**: 2 cores
 - **RAM**: 4 GB
@@ -23,6 +24,7 @@ Complete installation instructions for all platforms.
 - **Node.js**: 18 or higher
 
 ### Recommended Requirements
+
 - **CPU**: 4+ cores
 - **RAM**: 8+ GB
 - **Disk**: 5+ GB free space
@@ -54,7 +56,7 @@ Download and run the installer from the [Releases](https://github.com/marketforg
 1. Download `MarketForge-Pro-Setup-1.0.0.exe`
 2. Run the installer
 3. Follow the setup wizard
-4. Launch MarketForge Pro from the Start Menu
+4. Launch UserTrading from the Start Menu
 
 ## Manual Installation
 
@@ -159,6 +161,7 @@ npm run build
 ### Building from Source
 
 Requirements:
+
 - Node.js 20+
 - Python 3.11+
 - Git Bash or WSL
@@ -280,7 +283,7 @@ curl http://localhost:8000/api/health
 ### First Run
 
 1. Navigate to [http://localhost:3000](http://localhost:3000)
-2. You should see the MarketForge Pro interface
+2. You should see the UserTrading interface
 3. Try loading a chart (Bitcoin, Ethereum, etc.)
 4. Open the Pine Script editor
 5. Run an example strategy
@@ -292,6 +295,7 @@ curl http://localhost:8000/api/health
 **Issue**: `ModuleNotFoundError: No module named 'fastapi'`
 
 **Solution**:
+
 ```bash
 # Ensure virtual environment is activated
 source venv/bin/activate  # Linux/macOS
@@ -306,6 +310,7 @@ pip install -r backend/requirements.txt
 **Issue**: `Cannot find module 'react'`
 
 **Solution**:
+
 ```bash
 # Clear cache and reinstall
 rm -rf node_modules package-lock.json
@@ -317,6 +322,7 @@ npm install
 **Issue**: `error: command 'gcc' failed`
 
 **Solution** (Linux):
+
 ```bash
 # Install build tools
 sudo apt-get install build-essential python3-dev
@@ -325,6 +331,7 @@ sudo apt-get install build-essential python3-dev
 ```
 
 **Solution** (macOS):
+
 ```bash
 # Install Xcode command line tools
 xcode-select --install
@@ -338,6 +345,7 @@ brew install ta-lib
 **Issue**: `Error: listen EADDRINUSE: address already in use :::8000`
 
 **Solution**:
+
 ```bash
 # Find and kill process using port 8000
 lsof -ti :8000 | xargs kill -9
@@ -351,6 +359,7 @@ uvicorn backend.api.main:app --port 8001
 **Issue**: `OperationalError: no such table: trades`
 
 **Solution**:
+
 ```bash
 # Delete database and restart (will lose data!)
 rm marketforge.db
@@ -364,6 +373,7 @@ uvicorn backend.api.main:app --reload
 **Issue**: `Permission denied: './setup.sh'`
 
 **Solution**:
+
 ```bash
 chmod +x setup.sh
 chmod +x start-servers.sh
@@ -374,6 +384,7 @@ chmod +x start-servers.sh
 **Issue**: "Windows Defender SmartScreen prevented an unrecognized app"
 
 **Solution**:
+
 1. Click "More info"
 2. Click "Run anyway"
 3. (Or) Download from verified GitHub release with valid signature
@@ -431,7 +442,7 @@ rm -rf marketforge-pro
 ### Windows Installer
 
 1. Open "Add or Remove Programs"
-2. Find "MarketForge Pro"
+2. Find "UserTrading"
 3. Click "Uninstall"
 4. Follow prompts
 

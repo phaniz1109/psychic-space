@@ -7,7 +7,7 @@
 set -e
 
 echo "================================================"
-echo "  MarketForge Pro - Simple Windows Package"
+echo "  UserTrading - Simple Windows Package"
 echo "================================================"
 echo ""
 
@@ -58,7 +58,7 @@ echo -e "${BLUE}[5/5]${NC} Creating installation scripts..."
 cat > "$OUTPUT_DIR/$PACKAGE_DIR/INSTALL-WINDOWS.bat" << 'EOF'
 @echo off
 echo ================================================
-echo   MarketForge Pro - Windows Installation
+echo   UserTrading - Windows Installation
 echo ================================================
 echo.
 
@@ -100,7 +100,7 @@ echo ================================================
 echo   Installation Complete!
 echo ================================================
 echo.
-echo To start MarketForge Pro, run: START-WINDOWS.bat
+echo To start UserTrading, run: START-WINDOWS.bat
 echo.
 pause
 EOF
@@ -108,7 +108,7 @@ EOF
 # Windows start script
 cat > "$OUTPUT_DIR/$PACKAGE_DIR/START-WINDOWS.bat" << 'EOF'
 @echo off
-echo Starting MarketForge Pro...
+echo Starting UserTrading...
 
 start "Backend" cmd /c "venv\Scripts\activate && uvicorn backend.api.main:app --host 0.0.0.0 --port 8000"
 timeout /t 5 /nobreak >nul
@@ -116,7 +116,7 @@ timeout /t 5 /nobreak >nul
 start "Frontend" cmd /c "npm run dev"
 
 echo.
-echo MarketForge Pro is starting...
+echo UserTrading is starting...
 echo Backend: http://localhost:8000
 echo Frontend: http://localhost:3000
 echo.
@@ -126,7 +126,7 @@ EOF
 
 # README
 cat > "$OUTPUT_DIR/$PACKAGE_DIR/README-WINDOWS.txt" << 'EOF'
-MarketForge Pro - Windows Installation
+UserTrading - Windows Installation
 =======================================
 
 REQUIREMENTS:
